@@ -1,4 +1,4 @@
-// App di cantiere 0.1 (26/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.1.2 (26/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -86,7 +86,7 @@ const quando = (x) => { const t = iso(new Date(x)), g = t.slice(0, 10); return `
 async function casa() {
   R = (await DB.rilievi(C.id)).sort((a, b) => (a.creato < b.creato ? -1 : 1));
   const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.length - mis;
-  schermata(C.man.nome, `Preparato ${quando(C.man.creato)} · va anche senza rete`,
+  schermata(C.man.nome, `Preparato ${quando(C.man.creato)} · ${frase()}`,
     grande('', 'Misura', 'tocca l\'elemento e segna quanto è fatto', () => modello('misura')),
     grande('a', 'Segnala', 'nota, difetto o non conformità, con foto', () => modello('segnala')),
     grande('w', 'Modello', 'guarda, cerca, prendi le distanze', () => modello('guarda')),
@@ -94,6 +94,17 @@ async function casa() {
     m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni')].filter(Boolean).join(' e ') }),
       el('div', { class: 'due' }, bottone('Rivedi', elencoRilievi), bottone('Manda in ufficio', manda, 'v')))
       : R.length ? grande('w', 'Rilievi mandati', quanti(R.length, 'rilievo', 'rilievi'), elencoRilievi) : null);
+}
+// «senza rete» si promette solo quando anche i file dell'app sono tutti sul telefono
+let salvata = 'no';
+const frase = () => ({ no: 'resta in rete ancora un momento', si: 'va anche senza rete', mai: 'serve la rete' })[salvata];
+async function preparaSenzaRete() {
+  try {
+    const g = await navigator.serviceWorker.register('sw.js');
+    if (!g.active) await new Promise((ok, no) => { const w = g.installing || g.waiting; w.addEventListener('statechange', () => { if (w.state === 'activated') ok(); if (w.state === 'redundant') no(new Error('Scaricamento interrotto')); }); });
+    salvata = 'si';
+  } catch (e) { salvata = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.active?.scriptURL === new URL('sw.js', location.href).href ? 'si' : 'mai'; }
+  if (C && $('titolo').textContent === C.man.nome) $('sotto').textContent = `Preparato ${quando(C.man.creato)} · ${frase()}`;
 }
 function elencoRilievi() {
   const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità' };
@@ -131,7 +142,7 @@ async function tavola(t) {
 
 // ---------------------------------------------------------------- modello
 window.PV = {                                      // ciò che il visore IFC chiede a chi lo contiene
-  leggi: () => C.ifc.arrayBuffer(), elencoIFC: () => [],
+  leggi: async () => { await inAscolto; return C.ifc.arrayBuffer(); }, elencoIFC: () => [],
   async condividiPNG(url, nome) { const b = await (await fetch(url)).blob(); await consegna(new File([b], nome.replace(/\.ifc$/i, '') + '.png', { type: 'image/png' })); },
 };
 const COL = { senza: '#c9d1ce', fare: '#f3f5f4', parte: '#f0a02c', fatto: '#17a05e', corpo: '#8fb7d3' };
@@ -143,13 +154,15 @@ async function modello(m) {
   if (modo !== m) return;
   telaio.contentDocument.body.classList.toggle('cantiere', m !== 'guarda'); V.impostaModo('orbita'); V.seleziona(null); colora();
 }
+let inAscolto = null;                               // il visore riceve il modello solo quando qui si aspetta già la sua risposta
 async function caricaModello() {
+  let via; inAscolto = new Promise((ok) => { via = ok; });
   telaio = el('iframe', { src: 'ifc/index.html?f=modello.ifc', title: 'Modello' }); $('telaio').append(telaio);
   await new Promise((ok) => { telaio.onload = ok; });
-  const d = telaio.contentDocument;
+  const d = telaio.contentDocument; if (!d?.getElementById('app')) throw new Error('Il modello non è ancora tutto sul telefono: torna in rete e riapri il cantiere.');
   d.head.append(Object.assign(d.createElement('style'), { textContent: 'body.cantiere #v-elemento{display:none!important}body.cantiere #v-altro,body.cantiere #v-misura,body.cantiere.stretto .v-tasti{display:none!important}' }));
   d.addEventListener('pv-selezione', (ev) => { if (modo && modo !== 'guarda') tocca(ev.detail); });
-  await new Promise((ok, no) => { d.addEventListener('pv-modello', ok, { once: true }); setTimeout(() => no(new Error('Il modello non si apre su questo dispositivo.')), 180000); });
+  await new Promise((ok, no) => { d.addEventListener('pv-modello', ok, { once: true }); via(); setTimeout(() => no(new Error('Il modello non si apre su questo dispositivo.')), 180000); });
   V = telaio.contentWindow.PVAPP;
 }
 function colora() {
@@ -271,7 +284,7 @@ async function fileRilievi(l) {
     for (const [i, f] of foto.entries()) { const b = await f.blob.arrayBuffer(), nome = `foto/${r.id}_${i + 1}.jpg`; zip.file(nome, b); F.push({ file: nome, sha256: await esa(b), presa: f.presa }); }
     rilievi.push({ ...x, foto: F });
   }
-  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.2', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.1.0', scritto: iso(), rilievi }, null, 1));
+  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.2', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.1.2', scritto: iso(), rilievi }, null, 1));
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(C.k), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
   const t = iso(); return new File([testoB('PVR1'), iv, ct], `Rilievi_${C.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
 }
@@ -293,7 +306,7 @@ async function manda() {
 // ---------------------------------------------------------------- avvio
 function errore(e) { schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Non riesco ad aprire il cantiere' }), el('p', { text: e.message })), bottone('Riprova', () => location.reload(), 'v')); }
 async function avvia() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* senza, serve la rete */ });
+  preparaSenzaRete();
   const h = new URLSearchParams(location.hash.slice(1)), url = h.get('p') && new URL(h.get('p'), location.href).href, k = h.get('k');
   const L = await DB.tutti('cantieri'); let c = url ? L.find((x) => x.url === url && x.k === k) : L.length === 1 ? L[0] : null;
   if (url && k) {                                  // cantiere già sul telefono: si apre subito, e se c'è rete si controlla se è cambiato
