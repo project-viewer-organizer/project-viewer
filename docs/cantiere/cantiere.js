@@ -1,4 +1,4 @@
-// App di cantiere 0.1.2 (26/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.2.0 (26/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -79,7 +79,7 @@ function eseguitoDi(guid) { const e = C.dati.elementi[guid]; return e?.t === 'co
 
 // ---------------------------------------------------------------- schermate
 function schermata(titolo, sotto, ...figli) {
-  modo = ''; $('vista3d').hidden = true; $('corpo').hidden = false; $('titolo').textContent = titolo; $('sotto').textContent = sotto || ''; $('indietro').hidden = !C || titolo === C.man.nome; $('indietro').onclick = casa;
+  modo = ''; $('cerca').hidden = true; $('vista3d').hidden = true; $('corpo').hidden = false; $('titolo').textContent = titolo; $('sotto').textContent = sotto || ''; $('indietro').hidden = !C || titolo === C.man.nome; $('indietro').onclick = casa;
   $('corpo').replaceChildren(...figli.flat().filter(Boolean)); $('corpo').scrollTop = 0;
 }
 const quando = (x) => { const t = iso(new Date(x)), g = t.slice(0, 10); return `${g === oggi() ? 'oggi' : itData(g)} alle ${t.slice(11, 16)}`; };
@@ -145,14 +145,20 @@ window.PV = {                                      // ciò che il visore IFC chi
   leggi: async () => { await inAscolto; return C.ifc.arrayBuffer(); }, elencoIFC: () => [],
   async condividiPNG(url, nome) { const b = await (await fetch(url)).blob(); await consegna(new File([b], nome.replace(/\.ifc$/i, '') + '.png', { type: 'image/png' })); },
 };
+$('cerca').onclick = () => telaio.contentWindow.PVMODELLO.cerca();
+window.PVCANTIERE = async (m, guid) => { await modello(m); mostraElemento(guid); };      // dalla scheda del viewer a Misura e Segnala
+window.apriQuantita = (righe) => {                 // «Quantità del modello», sugli elementi visibili
+  schermata('Quantità del modello', 'elementi visibili, lunghezze stimate', el('div', { id: 'quantita' }, el('table', {}, el('tr', {}, el('th', { text: 'Elementi' }), el('th', { text: 'Numero' }), el('th', { text: 'Lunghezza' })), righe.map((r) => el('tr', {}, el('td', { text: `${r.nome} (${r.disc})` }), el('td', { text: num(r.n) }), el('td', { text: r.lung ? num(r.lung.toFixed(1)) + ' m' : '' }))))));
+  $('indietro').onclick = () => modello('guarda');
+};
 const COL = { senza: '#c9d1ce', fare: '#f3f5f4', parte: '#f0a02c', fatto: '#17a05e', corpo: '#8fb7d3' };
 const TITOLI = { misura: ['Misura', 'tocca un elemento o cercalo'], segnala: ['Segnala', 'tocca l\'elemento interessato'], guarda: ['Modello', ''] };
 async function modello(m) {
-  modo = m; scelto = null; $('titolo').textContent = TITOLI[m][0]; $('sotto').textContent = TITOLI[m][1] || C.man.nome; $('indietro').hidden = false; $('indietro').onclick = () => { V?.seleziona(null); casa(); };
+  modo = m; scelto = null; $('cerca').hidden = true; $('titolo').textContent = TITOLI[m][0]; $('sotto').textContent = TITOLI[m][1] || C.man.nome; $('indietro').hidden = false; $('indietro').onclick = () => { V?.seleziona(null); casa(); };
   $('corpo').hidden = true; $('vista3d').hidden = false; $('legenda').replaceChildren(); foglioIniziale();
   if (!telaio) { avvisa('Apro il modello…', 0); try { await caricaModello(); } catch (e) { telaio.remove(); telaio = null; avvisa(e.message, 7000); return; } avvisa(''); }
   if (modo !== m) return;
-  telaio.contentDocument.body.classList.toggle('cantiere', m !== 'guarda'); V.impostaModo('orbita'); V.seleziona(null); colora();
+  telaio.contentDocument.body.classList.toggle('cantiere', m !== 'guarda'); V.impostaModo('orbita'); V.seleziona(null); colora(); $('cerca').hidden = m !== 'guarda';
 }
 let inAscolto = null;                               // il visore riceve il modello solo quando qui si aspetta già la sua risposta
 async function caricaModello() {
@@ -160,7 +166,7 @@ async function caricaModello() {
   telaio = el('iframe', { src: 'ifc/index.html?f=modello.ifc', title: 'Modello' }); $('telaio').append(telaio);
   await new Promise((ok) => { telaio.onload = ok; });
   const d = telaio.contentDocument; if (!d?.getElementById('app')) throw new Error('Il modello non è ancora tutto sul telefono: torna in rete e riapri il cantiere.');
-  d.head.append(Object.assign(d.createElement('style'), { textContent: 'body.cantiere #v-elemento{display:none!important}body.cantiere #v-altro,body.cantiere #v-misura,body.cantiere.stretto .v-tasti{display:none!important}' }));
+  d.head.append(Object.assign(d.createElement('style'), { textContent: 'body.cantiere #v-elemento,#b-clash-ia,#b-ver-ia{display:none!important}body.cantiere #v-altro,body.cantiere #v-misura,body.cantiere.stretto .v-tasti{display:none!important}' }));
   d.addEventListener('pv-selezione', (ev) => { if (modo && modo !== 'guarda') tocca(ev.detail); });
   await new Promise((ok, no) => { d.addEventListener('pv-modello', ok, { once: true }); via(); setTimeout(() => no(new Error('Il modello non si apre su questo dispositivo.')), 180000); });
   V = telaio.contentWindow.PVAPP;
@@ -284,7 +290,7 @@ async function fileRilievi(l) {
     for (const [i, f] of foto.entries()) { const b = await f.blob.arrayBuffer(), nome = `foto/${r.id}_${i + 1}.jpg`; zip.file(nome, b); F.push({ file: nome, sha256: await esa(b), presa: f.presa }); }
     rilievi.push({ ...x, foto: F });
   }
-  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.2', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.1.2', scritto: iso(), rilievi }, null, 1));
+  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.2', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.2.0', scritto: iso(), rilievi }, null, 1));
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(C.k), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
   const t = iso(); return new File([testoB('PVR1'), iv, ct], `Rilievi_${C.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
 }
@@ -313,7 +319,9 @@ async function avvia() {
     if (!c) { schermata('Cantiere', 'preparo il cantiere sul telefono', el('div', { class: 'box' }, el('b', { text: 'Un momento…' }), el('p', { id: 'stato', text: 'scarico' }), el('p', { text: 'Si fa una volta sola: poi funziona anche senza rete.' }))); c = await installa(await scarica(url), k, url); }
     else if (navigator.onLine) aggiorna(c).catch(() => { /* resta la copia sul telefono */ });
   }
-  if (c) { C = c; document.title = c.man.nome; await casa(); return; }
+  const cod = h.get('c'), nt = +h.get('t');           // codice QR stampato su una tavola: #c=<cantiere>&t=<numero>, senza chiave
+  if (cod) { c = L.find((x) => x.id === cod); if (!c) { schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Questa tavola è di un cantiere che non hai' }), el('p', { text: 'Apri prima il link ricevuto dall\'ufficio, poi inquadra di nuovo il codice.' }))); return; } }
+  if (c) { C = c; document.title = c.man.nome; await casa(); if (nt && c.tavole[nt - 1]) tavola(c.tavole[nt - 1]); return; }
   if (L.length) { schermata('I miei cantieri', '', L.map((x) => grande('w', x.man.nome, `preparato ${quando(x.man.creato)}`, async () => { C = x; await casa(); }))); return; }
   schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Apri il link ricevuto dall\'ufficio' }), el('p', { text: 'Tocca il link nel messaggio, o inquadra il codice con la fotocamera: il cantiere si apre da solo.' })));
 }
