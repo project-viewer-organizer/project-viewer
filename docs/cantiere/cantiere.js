@@ -1,4 +1,4 @@
-// App di cantiere 0.2.0 (26/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.3.0 (26/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -52,8 +52,11 @@ async function installa(buf, k, url) {
   await DB.metti('cantieri', c); try { await navigator.storage?.persist?.(); } catch (e) { /* facoltativo */ }
   return c;
 }
+// i link di Dropbox aprono una pagina: lo stesso indirizzo su dl.dropboxusercontent.com dà il file
+function diretto(url) { const u = new URL(url); if (/^(www\.)?dropbox\.com$/.test(u.hostname)) { u.hostname = 'dl.dropboxusercontent.com'; u.searchParams.delete('dl'); u.searchParams.delete('raw'); } return u.href; }
+function scaricabile(url) { const u = new URL(url); if (/^(www\.)?dropbox\.com$/.test(u.hostname)) u.searchParams.set('dl', '1'); return u.href; }
 async function scarica(url) {
-  let r; try { r = await fetch(url, { cache: 'no-store', credentials: 'omit' }); } catch (e) { throw new Error('Non riesco a scaricare il cantiere. Controlla la rete e riprova.'); }
+  let r; try { r = await fetch(diretto(url), { cache: 'no-store', credentials: 'omit' }); } catch (e) { throw new Error('Non riesco a scaricare il cantiere. Controlla la rete e riprova.'); }
   if (!r.ok) throw new Error('Il cantiere non è più a questo indirizzo. Chiedi in ufficio un nuovo link.');
   const tot = +r.headers.get('content-length') || 0, pezzi = []; let n = 0; const l = r.body.getReader();
   for (;;) { const { done, value } = await l.read(); if (done) break; pezzi.push(value); n += value.length; const s = $('stato'); if (s) s.textContent = tot ? `${Math.min(100, Math.round(100 * n / tot))} %` : `${num((n / 1e6).toFixed(1))} MB`; }
@@ -79,19 +82,20 @@ function eseguitoDi(guid) { const e = C.dati.elementi[guid]; return e?.t === 'co
 
 // ---------------------------------------------------------------- schermate
 function schermata(titolo, sotto, ...figli) {
-  modo = ''; $('cerca').hidden = true; $('vista3d').hidden = true; $('corpo').hidden = false; $('titolo').textContent = titolo; $('sotto').textContent = sotto || ''; $('indietro').hidden = !C || titolo === C.man.nome; $('indietro').onclick = casa;
+  modo = ''; $('cerca').hidden = $('tavole').hidden = true; $('vista3d').hidden = true; $('corpo').hidden = false; $('titolo').textContent = titolo; $('sotto').textContent = sotto || ''; $('indietro').hidden = !C || titolo === C.man.nome; $('indietro').onclick = casa;
   $('corpo').replaceChildren(...figli.flat().filter(Boolean)); $('corpo').scrollTop = 0;
 }
 const quando = (x) => { const t = iso(new Date(x)), g = t.slice(0, 10); return `${g === oggi() ? 'oggi' : itData(g)} alle ${t.slice(11, 16)}`; };
 async function casa() {
-  R = (await DB.rilievi(C.id)).sort((a, b) => (a.creato < b.creato ? -1 : 1));
-  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.length - mis;
+  R = (await DB.rilievi(C.id)).filter((r) => r.stato !== 'bozza').sort((a, b) => (a.creato < b.creato ? -1 : 1));
+  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length;
   schermata(C.man.nome, `Preparato ${quando(C.man.creato)} · ${frase()}`,
     grande('', 'Misura', 'tocca l\'elemento e segna quanto è fatto', () => modello('misura')),
     grande('a', 'Segnala', 'nota, difetto o non conformità, con foto', () => modello('segnala')),
-    grande('w', 'Modello', 'guarda, cerca, prendi le distanze', () => modello('guarda')),
-    C.tavole.length ? grande('w', 'Tavole', quanti(C.tavole.length, 'disegno', 'disegni'), tavole) : null,
-    m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni')].filter(Boolean).join(' e ') }),
+    C.dati.liste?.length ? grande('c', 'Controlla', 'lista di spunta della lavorazione', () => modello('controlla')) : null,
+    grande('w', 'Giornale', 'presenze, lavori, materiali', () => giornale()),
+    grande('w', C.tavole.length ? 'Modello e tavole' : 'Modello', 'guarda, cerca, prendi le distanze', () => modello('guarda')),
+    m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
       el('div', { class: 'due' }, bottone('Rivedi', elencoRilievi), bottone('Manda in ufficio', manda, 'v')))
       : R.length ? grande('w', 'Rilievi mandati', quanti(R.length, 'rilievo', 'rilievi'), elencoRilievi) : null);
 }
@@ -106,8 +110,8 @@ async function preparaSenzaRete() {
   } catch (e) { salvata = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.active?.scriptURL === new URL('sw.js', location.href).href ? 'si' : 'mai'; }
   if (C && $('titolo').textContent === C.man.nome) $('sotto').textContent = `Preparato ${quando(C.man.creato)} · ${frase()}`;
 }
+const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta' };
 function elencoRilievi() {
-  const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità' };
   schermata('I miei rilievi', C.man.nome, R.length ? R.slice().reverse().map((r) => el('div', { class: 'box' }, el('b', { text: `${nomi[r.tipo]}${r.tipo === 'misura' ? ` · ${num(r.pct)} %` : ''}` }),
     el('p', { text: r.elemento }), r.testo ? el('p', { text: r.testo }) : null, el('p', { text: `${quando(r.creato)}${r.foto.length ? ` · ${quanti(r.foto.length, 'foto', 'foto')}` : ''} · ${r.stato === 'mandato' ? 'mandato' : 'da mandare'}` }),
     r.stato === 'da_mandare' ? el('button', { class: 'b r', text: 'Togli', onclick: async (ev) => { const b = ev.currentTarget; if (b.dataset.ok) { await DB.togli('rilievi', r.id); R = R.filter((x) => x !== r); elencoRilievi(); } else { b.dataset.ok = 1; b.textContent = 'Tocca ancora per togliere'; } } }) : null))
@@ -115,7 +119,7 @@ function elencoRilievi() {
 }
 
 // ---------------------------------------------------------------- tavole
-function tavole() { schermata('Tavole', C.man.nome, C.tavole.map((t) => el('button', { class: 'voce', onclick: () => tavola(t) }, el('span', {}, el('b', { text: t.nome.replace(/\.pdf$/i, '').replace(/^.*?(?=TAV)/, '').replace(/_/g, ' ') }), el('small', { text: `${num((t.blob.size / 1e6).toFixed(1))} MB` })), el('i', { text: '›' })))); }
+function tavole() { schermata('Tavole', C.man.nome, C.tavole.map((t) => el('button', { class: 'voce', onclick: () => tavola(t) }, el('span', {}, el('b', { text: t.nome.replace(/\.pdf$/i, '').replace(/^.*?(?=TAV)/, '').replace(/_/g, ' ') }), el('small', { text: `${num((t.blob.size / 1e6).toFixed(1))} MB` })), el('i', { text: '›' })))); $('indietro').onclick = () => modello('guarda'); }
 async function tavola(t) {
   schermata('Tavola', t.nome.replace(/\.pdf$/i, '').replace(/^.*?(?=TAV)/, '').replace(/_/g, ' ')); $('indietro').onclick = tavole;
   if (!window.pdfjsLib) { await new Promise((ok, no) => document.head.append(el('script', { src: 'lib/pdfjs/pdf.min.js', onload: ok, onerror: no }))); pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdfjs/pdf.worker.min.js'; }
@@ -145,6 +149,7 @@ window.PV = {                                      // ciò che il visore IFC chi
   leggi: async () => { await inAscolto; return C.ifc.arrayBuffer(); }, elencoIFC: () => [],
   async condividiPNG(url, nome) { const b = await (await fetch(url)).blob(); await consegna(new File([b], nome.replace(/\.ifc$/i, '') + '.png', { type: 'image/png' })); },
 };
+$('tavole').onclick = tavole;
 $('cerca').onclick = () => telaio.contentWindow.PVMODELLO.cerca();
 window.PVCANTIERE = async (m, guid) => { await modello(m); mostraElemento(guid); };      // dalla scheda del viewer a Misura e Segnala
 window.apriQuantita = (righe) => {                 // «Quantità del modello», sugli elementi visibili
@@ -152,13 +157,13 @@ window.apriQuantita = (righe) => {                 // «Quantità del modello»,
   $('indietro').onclick = () => modello('guarda');
 };
 const COL = { senza: '#c9d1ce', fare: '#f3f5f4', parte: '#f0a02c', fatto: '#17a05e', corpo: '#8fb7d3' };
-const TITOLI = { misura: ['Misura', 'tocca un elemento o cercalo'], segnala: ['Segnala', 'tocca l\'elemento interessato'], guarda: ['Modello', ''] };
+const TITOLI = { misura: ['Misura', 'tocca un elemento o cercalo'], segnala: ['Segnala', 'tocca l\'elemento interessato'], controlla: ['Controlla', 'tocca l\'elemento da controllare'], guarda: ['Modello', ''] };
 async function modello(m) {
-  modo = m; scelto = null; $('cerca').hidden = true; $('titolo').textContent = TITOLI[m][0]; $('sotto').textContent = TITOLI[m][1] || C.man.nome; $('indietro').hidden = false; $('indietro').onclick = () => { V?.seleziona(null); casa(); };
+  modo = m; scelto = null; $('cerca').hidden = $('tavole').hidden = true; $('titolo').textContent = TITOLI[m][0]; $('sotto').textContent = TITOLI[m][1] || C.man.nome; $('indietro').hidden = false; $('indietro').onclick = () => { V?.seleziona(null); casa(); };
   $('corpo').hidden = true; $('vista3d').hidden = false; $('legenda').replaceChildren(); foglioIniziale();
   if (!telaio) { avvisa('Apro il modello…', 0); try { await caricaModello(); } catch (e) { telaio.remove(); telaio = null; avvisa(e.message, 7000); return; } avvisa(''); }
   if (modo !== m) return;
-  telaio.contentDocument.body.classList.toggle('cantiere', m !== 'guarda'); V.impostaModo('orbita'); V.seleziona(null); colora(); $('cerca').hidden = m !== 'guarda';
+  telaio.contentDocument.body.classList.toggle('cantiere', m !== 'guarda'); V.impostaModo('orbita'); V.seleziona(null); colora(); $('cerca').hidden = m !== 'guarda'; $('tavole').hidden = m !== 'guarda' || !C.tavole.length;
 }
 let inAscolto = null;                               // il visore riceve il modello solo quando qui si aspetta già la sua risposta
 async function caricaModello() {
@@ -182,8 +187,9 @@ function colora() {
   const l = (k, t) => el('div', {}, el('i', { style: `background:${COL[k]};border:1px solid #8a9792` }), t);
   $('legenda').replaceChildren(...(on ? [l('fare', 'da fare'), l('parte', 'in parte'), l('fatto', 'fatto'), l('corpo', 'a corpo')] : []));
 }
-function foglioIniziale() { $('foglio').replaceChildren(...(modo === 'guarda' ? [] : [el('div', { class: 'due' }, bottone('Cerca nell\'elenco', elenco), modo === 'segnala' ? bottone('Senza elemento', () => segnala(null)) : null)])); $('foglio').lastChild?.querySelectorAll('.b').forEach((b) => { b.style.marginTop = 0; }); }
-function tocca(e) { if (!e) { if (scelto) { scelto = null; foglioIniziale(); } return; } scelto = e.guid; (modo === 'misura' ? misura : segnala)([e.guid]); }
+function foglioIniziale() { $('foglio').replaceChildren(...(modo === 'guarda' ? [] : [el('div', { class: 'due' }, bottone('Cerca nell\'elenco', elenco), modo !== 'misura' ? bottone('Senza elemento', () => SCHEDA[modo](null)) : null), modo === 'segnala' && aperte().length ? bottone(`Da chiudere: ${aperte().length}`, elencoAperte) : null].filter(Boolean))); $('foglio').firstChild?.querySelectorAll('.b').forEach((b) => { b.style.marginTop = 0; }); }
+function tocca(e) { if (!e) { if (scelto) { scelto = null; foglioIniziale(); } return; } scelto = e.guid; SCHEDA[modo]([e.guid]); }
+const SCHEDA = { misura: (g) => misura(g), segnala: (g) => segnala(g), controlla: (g) => scegliLista(g) };
 const capo = (t, s) => el('div', { class: 'capo' }, el('div', {}, el('b', { text: t }), s ? el('small', { text: s }) : null), el('button', { class: 'x', text: '✕', 'aria-label': 'Chiudi', onclick: () => { V?.seleziona(null); scelto = null; foglioIniziale(); } }));
 const nomeEl = (g) => bello(C.dati.elementi[g]?.n || V?.tuttiEl().find((e) => e.guid === g)?.nome || 'Elemento');
 
@@ -196,23 +202,23 @@ new ResizeObserver(() => {
 function mostraElemento(guid) { const e = V.tuttiEl().find((y) => y.guid === guid); if (!e) return false; V.seleziona(e); requestAnimationFrame(() => setTimeout(() => telaio.contentWindow.PVMODELLO.mostra(e), 120)); return true; }
 
 // ---------------------------------------------------------------- foto
-function campoFoto(foto) {
+function campoFoto(foto, cambiato = () => {}) {
   const box = el('div', { class: 'foto' }), scatta = el('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true }), b = bottone('Aggiungi una foto', () => scatta.click());
-  const mostra = () => { box.replaceChildren(...foto.map((f, i) => el('div', {}, el('img', { src: URL.createObjectURL(f.blob), alt: `Foto ${i + 1}` }), el('button', { text: '✕', 'aria-label': `Togli la foto ${i + 1}`, onclick: () => { foto.splice(i, 1); mostra(); } })))); };
+  const mostra = () => { box.replaceChildren(...foto.map((f, i) => el('div', {}, el('img', { src: URL.createObjectURL(f.blob), alt: `Foto ${i + 1}` }), el('button', { text: '✕', 'aria-label': `Togli la foto ${i + 1}`, onclick: () => { foto.splice(i, 1); mostra(); cambiato(); } })))); };
   scatta.onchange = async () => {
     const f = scatta.files[0]; scatta.value = ''; if (!f) return;
     try {                                          // ridotta e riscritta: niente posizione GPS né altri dati nascosti nel file
       const im = await createImageBitmap(f, { imageOrientation: 'from-image' }), k = Math.min(1, 1920 / Math.max(im.width, im.height)), c = el('canvas', { width: Math.round(im.width * k), height: Math.round(im.height * k) });
-      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); foto.push({ blob: await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82)), presa: iso() }); mostra();
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); foto.push({ blob: await new Promise((ok) => c.toBlob(ok, 'image/jpeg', 0.82)), presa: iso() }); mostra(); cambiato();
     } catch (e) { avvisa('Questa immagine non si può leggere.'); }
   };
-  return el('div', {}, b, scatta, box);
+  mostra(); return el('div', {}, b, scatta, box);
 }
 function campoNome() { const i = el('input', { autocomplete: 'name', value: nomeUtente(), placeholder: 'Nome e cognome' }); return { riga: nomeUtente() ? null : el('label', { class: 'c' }, 'Chi sei? (si chiede una volta sola)', i), prendi() { const n = i.value.trim(); if (!n) { avvisa('Scrivi il tuo nome: serve in ufficio per sapere chi ha fatto il rilievo.'); i.focus(); return null; } localStorage.setItem('cantiere-nome', n); return n; } }; }
 async function salvaRilievo(r) {
   const x = { id: crypto.randomUUID(), cantiere: C.id, creato: iso(), autore: nomeUtente(), stato: 'da_mandare', testo: '', foto: [], ...r };
   try { await DB.metti('rilievi', x); } catch (e) { avvisa('Non salvato: manca spazio sul telefono. Libera spazio e riprova.', 7000); return false; }
-  R.push(x); return true;
+  R = R.filter((y) => y.id !== x.id); R.push(x); return true;
 }
 
 // ---------------------------------------------------------------- misura
@@ -253,14 +259,97 @@ function misura(guid, voceScelta) {
 // ---------------------------------------------------------------- segnalazione
 function segnala(guid) {
   const f = $('foglio'), foto = [], nome = campoNome(); let tipo = 'nota'; const e = guid && C.dati.elementi[guid[0]];
-  const testo = el('textarea', { placeholder: 'Che cosa hai visto', 'aria-label': 'Descrizione' }), entro = el('input', { type: 'date', min: oggi() }), chi = el('input', { value: 'Impresa' }), piu = el('div', { hidden: true }, el('label', { class: 'c' }, 'Da chiudere entro', entro), el('label', { class: 'c' }, 'A carico di', chi));
+  const testo = el('textarea', { placeholder: 'Che cosa hai visto', 'aria-label': 'Descrizione' }), entro = el('input', { type: 'date', min: oggi() }), chi = campoImpresa(C.dati.imprese?.[0] || 'Impresa'), piu = el('div', { hidden: true }, el('label', { class: 'c' }, 'Da chiudere entro', entro), el('label', { class: 'c' }, 'A carico di', chi));
   const q = el('div', { class: 'pq a' }, [['nota', 'Nota'], ['difetto', 'Difetto'], ['non_conformita', 'Non conformità']].map(([k, t]) => el('button', { text: t, 'aria-pressed': String(k === tipo), style: k === 'non_conformita' ? 'flex:1.6' : null, onclick: (ev) => { tipo = k; q.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); piu.hidden = k === 'nota'; } })));
-  f.replaceChildren(...[capo(guid ? nomeEl(guid[0]) : 'Segnalazione generale', e?.l ? (/piano|copertura/i.test(e.l) ? e.l : `Piano ${e.l}`) : ''), q, el('label', { class: 'c' }, 'Descrizione', testo), campoFoto(foto), piu, nome.riga,
+  f.replaceChildren(...[capo(guid ? nomeEl(guid[0]) : 'Segnalazione generale', e?.l ? (/piano|copertura/i.test(e.l) ? e.l : `Piano ${e.l}`) : ''), ...(guid ? aperte(guid[0]).map(schedaAperta) : []), q, el('label', { class: 'c' }, 'Descrizione', testo), campoFoto(foto), piu, nome.riga,
     bottone('Salva la segnalazione', async (ev) => {
       if (!testo.value.trim() && !foto.length) { avvisa('Aggiungi una foto o scrivi due parole.'); return; }
       if (!nomeUtente() && !nome.prendi()) return; ev.target.disabled = true;
       if (await salvaRilievo({ tipo, guid: guid || [], elemento: guid ? nomeEl(guid[0]) : 'Segnalazione generale', piano: e?.l || '', testo: testo.value.trim(), data: oggi(), ...(tipo === 'nota' ? {} : { scadenza: entro.value, a_carico: chi.value.trim() }), foto })) { V?.seleziona(null); scelto = null; foglioIniziale(); avvisa('Segnalazione salvata sul telefono'); } else ev.target.disabled = false;
     }, 'v')].filter(Boolean)); f.scrollTop = 0;
+}
+
+// ---------------------------------------------------------------- segnalazioni ancora aperte, arrivate dall'ufficio
+const campoImpresa = (v = '') => { const l = C.dati.imprese || []; if (!l.length) return el('input', { value: v, placeholder: 'Impresa' }); const s = el('select', {}, l.map((x) => el('option', { value: x, text: x }))); s.value = l.includes(v) ? v : l[0]; return s; };
+const aperte = (guid) => (C.dati.segnalazioni || []).filter((s) => !R.some((r) => r.tipo === 'riparata' && r.n === s.n && Date.parse(r.creato) > Date.parse(C.man.creato)) && (!guid || [].concat(s.guid || []).includes(guid)));
+function schedaAperta(s) {
+  const g = [].concat(s.guid || [])[0];
+  return el('div', { class: 'box', style: 'margin-top:12px' }, el('b', { text: `${nomi[s.tipo] || 'Segnalazione'} n. ${s.n}` }), el('p', { text: s.testo || '' }), el('p', { text: [g && nomeEl(g), s.a_carico && `a carico di ${s.a_carico}`, s.scadenza && `entro il ${itData(s.scadenza)}`].filter(Boolean).join(' · ') }), bottone('È stata riparata', () => riparata(s)));
+}
+function elencoAperte() { schermata('Da chiudere', C.man.nome, aperte().map(schedaAperta)); $('indietro').onclick = () => modello('segnala'); }
+function riparata(s) {
+  const foto = [], nome = campoNome(), t = el('textarea', { placeholder: 'Che cosa è stato fatto', 'aria-label': 'Descrizione' });
+  schermata('Riparata', `${nomi[s.tipo] || 'Segnalazione'} n. ${s.n}`, el('p', { text: s.testo || '' }), el('label', { class: 'c' }, 'Che cosa è stato fatto', t), campoFoto(foto), nome.riga, el('p', { class: 'avv', text: 'Resta aperta finché in ufficio non la verificano.' }),
+    bottone('Salva', async (ev) => { if (!t.value.trim() && !foto.length) { avvisa('Aggiungi una foto o scrivi due parole.'); return; } if (!nomeUtente() && !nome.prendi()) return; ev.target.disabled = true; const g = [].concat(s.guid || []); if (await salvaRilievo({ tipo: 'riparata', n: s.n, guid: g, elemento: g[0] ? nomeEl(g[0]) : 'Segnalazione generale', piano: C.dati.elementi[g[0]]?.l || '', data: oggi(), testo: t.value.trim(), foto })) { await casa(); avvisa('Salvata sul telefono'); } else ev.target.disabled = false; }, 'v'));
+  $('indietro').onclick = elencoAperte;
+}
+
+// ---------------------------------------------------------------- bozze: giornale e liste si salvano da soli mentre si scrive
+async function bozza(id, vuota) { const b = (await DB.rilievi(C.id)).find((r) => r.id === 'bozza:' + C.id + ':' + id); return b?.d || vuota; }
+let codaBozza = Promise.resolve();
+function tieni(id, d) { codaBozza = codaBozza.then(() => DB.metti('rilievi', { id: 'bozza:' + C.id + ':' + id, cantiere: C.id, stato: 'bozza', d })).catch(() => avvisa('Bozza non salvata: manca spazio sul telefono.', 6000)); }
+function buttaBozza(id) { codaBozza = codaBozza.then(() => DB.togli('rilievi', 'bozza:' + C.id + ':' + id)).catch(() => {}); return codaBozza; }
+
+// ---------------------------------------------------------------- giornale di cantiere
+async function giornale(data = oggi()) {
+  const chiave = 'giornale:' + data, ultimo = R.filter((r) => r.tipo === 'giornale').pop(), gia = R.filter((r) => r.tipo === 'giornale' && r.data === data).pop();
+  const copia = (r) => ({ meteo: r.meteo, presenze: r.presenze, mezzi: r.mezzi, lavori: r.lavorazioni.map((x) => x.testo).join('\n'), materiali: r.materiali.map((m) => ({ ...m, foto: undefined })), eventi: r.eventi, foto: r.foto });
+  const d = structuredClone(await bozza(chiave, gia ? copia(gia) : { meteo: '', presenze: (C.dati.imprese?.length ? C.dati.imprese : [...new Set((ultimo?.presenze || []).map((p) => p.impresa))]).map((impresa) => ({ impresa, specializzati: 0, qualificati: 0, comuni: 0 })), mezzi: [], lavori: '', materiali: [], eventi: '', foto: [] }));
+  const salva = () => tieni(chiave, d), nome = campoNome();
+  const testo = (o, k, tag, attr) => el(tag, { value: o[k] ?? '', oninput: (ev) => { o[k] = ev.target.value; salva(); }, ...attr });
+  const numero = (o, k, attr = {}) => el('input', { type: 'number', inputmode: 'decimal', min: 0, value: o[k] || '', placeholder: '0', oninput: (ev) => { o[k] = Math.max(0, +ev.target.value || 0); salva(); }, ...attr });
+  const impresa = (o) => { const c = campoImpresa(o.impresa); o.impresa = c.value; c.oninput = () => { o.impresa = c.value; salva(); }; return c; };
+  const righe = (l, nuova, disegna, aggiungi) => { const box = el('div'), mostra = () => box.replaceChildren(...l.map((o, i) => el('div', { class: 'box gr' }, disegna(o), el('button', { class: 'b r', text: 'Togli', onclick: () => { l.splice(i, 1); salva(); mostra(); } }))), bottone(aggiungi, () => { l.push(nuova()); salva(); mostra(); })); mostra(); return box; };
+  const cielo = el('div', { class: 'pq' }, ['Sereno', 'Nuvoloso', 'Pioggia', 'Vento'].map((m) => el('button', { text: m, 'aria-pressed': String(d.meteo === m), onclick: (ev) => { d.meteo = meteo.value = m; cielo.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); salva(); } })));
+  const meteo = testo(d, 'meteo', 'input', { placeholder: 'oppure scrivi tu', 'aria-label': 'Meteo' }), tit = (t) => el('h2', { text: t }), foto = d.foto;
+  schermata('Giornale', gia ? `${itData(data)} · correzione di una giornata già salvata` : itData(data),
+    el('label', { class: 'c' }, 'Giorno', el('input', { type: 'date', value: data, max: oggi(), onchange: (ev) => { if (ev.target.value && ev.target.value <= oggi()) giornale(ev.target.value); } })),
+    tit('Meteo'), cielo, el('div', { class: 'c' }, meteo),
+    tit('Chi c\'era'), righe(d.presenze, () => ({ impresa: '', specializzati: 0, qualificati: 0, comuni: 0 }), (o) => [impresa(o), el('div', { class: 'tre' }, [['specializzati', 'Specializzati'], ['qualificati', 'Qualificati'], ['comuni', 'Comuni']].map(([k, t]) => el('label', { class: 'c' }, t, numero(o, k, { inputmode: 'numeric', step: 1 }))))], 'Aggiungi un\'impresa'),
+    tit('Mezzi'), righe(d.mezzi, () => ({ impresa: '', mezzo: '', n: 1 }), (o) => [impresa(o), el('div', { class: 'tre' }, el('label', { class: 'c', style: 'flex:2.4' }, 'Mezzo', testo(o, 'mezzo', 'input', { placeholder: 'es. autogrù' })), el('label', { class: 'c' }, 'Quanti', numero(o, 'n', { inputmode: 'numeric', step: 1 })))], 'Aggiungi un mezzo'),
+    tit('Che cosa si è fatto'), el('div', { class: 'c' }, testo(d, 'lavori', 'textarea', { placeholder: 'Una lavorazione per riga. Le misure si fanno da «Misura».', 'aria-label': 'Lavorazioni' })),
+    tit('Materiali arrivati'), righe(d.materiali, () => ({ descr: '', q: 0, um: '', ddt: '', certificato: 'manca' }), (o) => [el('label', { class: 'c' }, 'Materiale', testo(o, 'descr', 'input')), el('div', { class: 'tre' }, el('label', { class: 'c' }, 'Quantità', numero(o, 'q', { step: 'any' })), el('label', { class: 'c' }, 'Unità', testo(o, 'um', 'input', { placeholder: 'm³' })), el('label', { class: 'c' }, 'N. bolla', testo(o, 'ddt', 'input'))), el('label', { class: 'c' }, 'Certificato', el('select', { onchange: (ev) => { o.certificato = ev.target.value; salva(); } }, ['presente', 'manca', 'non serve'].map((x) => el('option', { value: x, text: x, selected: x === o.certificato || null }))))], 'Aggiungi un materiale'),
+    tit('Altri fatti'), el('div', { class: 'c' }, testo(d, 'eventi', 'textarea', { placeholder: 'Visite, ordini, sospensioni, infortuni (senza nomi né dati sulla salute)', 'aria-label': 'Altri fatti' })),
+    campoFoto(foto, salva), nome.riga,
+    bottone(gia ? 'Salva la correzione' : 'Salva la giornata', async (ev) => {
+      const intero = (x) => Math.round(+x || 0), pres = d.presenze.map((p) => ({ impresa: (p.impresa || '').trim(), specializzati: intero(p.specializzati), qualificati: intero(p.qualificati), comuni: intero(p.comuni) })).filter((p) => p.specializzati + p.qualificati + p.comuni), mezzi = d.mezzi.filter((m) => m.mezzo?.trim()).map((m) => ({ impresa: (m.impresa || '').trim(), mezzo: m.mezzo.trim(), n: intero(m.n) || 1 }));
+      const lav = d.lavori.split('\n').map((t) => t.trim()).filter(Boolean).map((t) => ({ testo: t, guid: [] })), mat = d.materiali.filter((m) => m.descr?.trim()).map((m) => ({ descr: m.descr.trim(), q: m.q || 0, um: m.um || '', ddt: m.ddt || '', guid: [], foto: [], certificato: m.certificato }));
+      if (!pres.length && !mezzi.length && !lav.length && !mat.length && !d.eventi.trim() && !foto.length) { avvisa('La giornata è vuota: scrivi almeno che cosa si è fatto.'); return; }
+      if (pres.some((p) => !p.impresa)) { avvisa('Manca il nome di un\'impresa.'); return; }
+      if (!nomeUtente() && !nome.prendi()) return; ev.target.disabled = true;
+      const r = { tipo: 'giornale', guid: [], elemento: `Giornata del ${itData(data)}`, piano: '', data, meteo: d.meteo.trim(), presenze: pres, mezzi, lavorazioni: lav, materiali: mat, eventi: d.eventi.trim(), foto };
+      if (gia?.stato === 'da_mandare') r.id = gia.id; else if (gia) r.sostituisce = gia.id;      // non ancora mandata: si riscrive; già mandata: la sostituisce
+      if (gia?.stato === 'da_mandare' && gia.sostituisce) r.sostituisce = gia.sostituisce;
+      if (await salvaRilievo(r)) { await buttaBozza(chiave); await casa(); avvisa('Giornata salvata sul telefono'); } else ev.target.disabled = false;
+    }, 'v'));
+}
+
+// ---------------------------------------------------------------- liste di spunta
+function scegliLista(guid) {
+  const L = C.dati.liste || [], g = guid?.[0], e = g && C.dati.elementi[g], classe = g && V.tuttiEl().find((x) => x.guid === g)?.classe.replace(/StandardCase$/, ''), voci = e ? (e.v || []).map((x) => x[0]).concat(e.ac || []) : [];
+  const adatte = g ? L.filter((l) => (!l.classi?.length && !l.voci?.length) || l.classi?.includes(classe) || l.voci?.some((v) => voci.includes(String(v)))) : L;
+  $('foglio').replaceChildren(capo(g ? nomeEl(g) : 'Senza elemento', adatte.length ? 'Quale lista?' : 'Nessuna lista per questo elemento'), ...adatte.map((l) => el('button', { class: 'voce', onclick: () => lista(l, g) }, el('span', {}, el('b', { text: l.titolo }), el('small', { text: quanti(l.punti.length, 'punto', 'punti') })), el('i', { text: '›' })))); $('foglio').scrollTop = 0;
+}
+async function lista(l, g) {
+  const chiave = `lista:${l.id}:${g || ''}`, d = structuredClone(await bozza(chiave, { r: {} })), salva = () => tieni(chiave, d), nome = campoNome(); V?.seleziona(null);
+  const di = (p) => (d.r[p.id] ??= { esito: '', valore: '', testo: '', foto: [] }), stato = el('p', { class: 'conta' });
+  const manca = (p) => { const x = di(p); return !x.esito || (x.esito !== 'non_applicabile' && ((p.foto_obbligatoria && !x.foto.length) || (p.tipo === 'valore' && x.valore === ''))); };
+  const conta = () => { const n = l.punti.filter(manca).length; stato.textContent = n ? `Mancano ${quanti(n, 'punto', 'punti')} su ${l.punti.length}` : 'Lista completa'; };
+  const punti = l.punti.map((p, i) => {
+    const x = di(p), note = el('div', { hidden: x.esito !== 'no' }, el('label', { class: 'c' }, 'Che cosa non va', el('textarea', { value: x.testo, oninput: (ev) => { x.testo = ev.target.value; salva(); } })));
+    const q = el('div', { class: 'pq s' }, [['si', 'Sì'], ['no', 'No'], ['non_applicabile', 'Non serve']].map(([k, t]) => el('button', { text: t, 'data-k': k, 'aria-pressed': String(x.esito === k), onclick: () => segna(k) })));
+    const segna = (k) => { x.esito = k; q.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === k))); note.hidden = k !== 'no'; salva(); conta(); };
+    const lim = [p.min != null && `da ${num(p.min)}`, p.max != null && `${p.min != null ? 'a' : 'fino a'} ${num(p.max)}`].filter(Boolean).join(' ');
+    const val = p.tipo === 'valore' ? el('label', { class: 'c' }, `Valore misurato${p.um ? ` (${p.um})` : ''}${lim ? `, accettato ${lim}` : ''}`, el('input', { type: 'number', inputmode: 'decimal', step: 'any', value: x.valore, oninput: (ev) => { x.valore = ev.target.value === '' ? '' : +ev.target.value; if (x.valore !== '' && (p.min != null || p.max != null)) segna((p.min != null && x.valore < p.min) || (p.max != null && x.valore > p.max) ? 'no' : 'si'); else { salva(); conta(); } } })) : null;
+    return el('div', { class: 'box' }, el('b', { text: `${i + 1}. ${p.testo}` }), val, q, note, p.foto_obbligatoria ? el('p', { text: 'Qui serve una foto.' }) : null, campoFoto(x.foto, () => { salva(); conta(); }));
+  });
+  schermata(l.titolo, g ? nomeEl(g) : 'Senza elemento', punti, stato, nome.riga, bottone('Salva la lista', async (ev) => {
+    const muti = l.punti.filter((p) => di(p).esito === 'no' && !di(p).testo.trim() && !di(p).foto.length); if (muti.length) { avvisa(`Punto ${l.punti.indexOf(muti[0]) + 1}: scrivi che cosa non va o aggiungi una foto.`); return; }
+    if (l.punti.every((p) => !di(p).esito)) { avvisa('Rispondi almeno a un punto.'); return; }
+    if (!nomeUtente() && !nome.prendi()) return; ev.target.disabled = true; const foto = [];
+    const risposte = l.punti.filter((p) => di(p).esito).map((p) => { const x = di(p), n = x.foto.map((f) => foto.push(f) - 1); return { punto: p.id, esito: x.esito, ...(p.tipo === 'valore' ? { valore: x.valore === '' ? null : x.valore } : {}), testo: x.testo.trim(), foto: n }; }), no = risposte.filter((r) => r.esito === 'no').length;
+    if (await salvaRilievo({ tipo: 'lista', lista: l.id, versione: l.versione, guid: g ? [g] : [], elemento: `${l.titolo}${g ? ' · ' + nomeEl(g) : ''}`, piano: C.dati.elementi[g]?.l || '', data: oggi(), risposte, completa: !l.punti.some(manca), foto })) { await buttaBozza(chiave); await casa(); avvisa(no ? `Lista salvata: ${quanti(no, 'punto non va', 'punti non vanno')}, in ufficio lo vedranno` : 'Lista salvata sul telefono', 5000); } else ev.target.disabled = false;
+  }, 'v')); conta(); $('indietro').onclick = () => modello('controlla');
 }
 
 // ---------------------------------------------------------------- elenco degli elementi
@@ -276,7 +365,7 @@ function elenco() {
     const mis = l.filter((x) => x.e.t === 'misura');
     box.replaceChildren(el('p', { style: 'margin:4px 0 8px;color:#53635d', text: `${quanti(l.length, 'elemento', 'elementi')}${l.length > 100 ? ', qui i primi 100' : ''}` }),
       ...(m === 'misura' && filtrato && mis.length > 1 ? [bottone(`Misura insieme tutti i ${num(mis.length)} a misura`, async () => { await modello('misura'); misura(mis.map((x) => x.g)); })] : []),
-      ...l.slice(0, 100).map((x) => { const p = m === 'misura' ? eseguitoDi(x.g).pct : 0; return el('button', { class: 'voce', onclick: async () => { await modello(m); if (!mostraElemento(x.g)) (m === 'misura' ? misura : segnala)([x.g]); } }, el('span', {}, el('b', { text: bello(x.e.n) }), el('small', { text: breve(x.e.v ? nomeVoce(x.e.v[0][0]) : x.e.ac ? nomeVoce(x.e.ac[0]) : tipoDi[x.e.t], 90) })), m === 'misura' ? el('i', { text: p ? num(p) + ' %' : '' }) : null); }));
+      ...l.slice(0, 100).map((x) => { const p = m === 'misura' ? eseguitoDi(x.g).pct : 0; return el('button', { class: 'voce', onclick: async () => { await modello(m); if (!mostraElemento(x.g)) SCHEDA[m]([x.g]); } }, el('span', {}, el('b', { text: bello(x.e.n) }), el('small', { text: breve(x.e.v ? nomeVoce(x.e.v[0][0]) : x.e.ac ? nomeVoce(x.e.ac[0]) : tipoDi[x.e.t], 90) })), m === 'misura' ? el('i', { text: p ? num(p) + ' %' : '' }) : null); }));
   }
   let t = 0; q.oninput = () => { clearTimeout(t); t = setTimeout(trova, 200); };
   schermata('Elenco', C.man.nome, q, el('div', { class: 'due' }, sc, sp, ss), box); $('indietro').onclick = () => modello(m); trova();
@@ -288,9 +377,10 @@ async function fileRilievi(l) {
   for (const r of l) {
     const { cantiere, stato, foto, ...x } = r, F = [];
     for (const [i, f] of foto.entries()) { const b = await f.blob.arrayBuffer(), nome = `foto/${r.id}_${i + 1}.jpg`; zip.file(nome, b); F.push({ file: nome, sha256: await esa(b), presa: f.presa }); }
+    if (x.risposte) x.risposte = x.risposte.map((q) => ({ ...q, foto: q.foto.map((i) => F[i].file) }));
     rilievi.push({ ...x, foto: F });
   }
-  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.2', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.2.0', scritto: iso(), rilievi }, null, 1));
+  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.3', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.3.0', scritto: iso(), rilievi }, null, 1));
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(C.k), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
   const t = iso(); return new File([testoB('PVR1'), iv, ct], `Rilievi_${C.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
 }
@@ -310,13 +400,19 @@ async function manda() {
 }
 
 // ---------------------------------------------------------------- avvio
+// se il telefono non riesce a prendere il file da solo: si scarica a mano e si sceglie, la chiave è già nel link
+function aMano(e, url, k) {
+  const f = el('input', { type: 'file', hidden: true, onchange: async () => { if (!f.files[0]) return; try { C = await installa(await f.files[0].arrayBuffer(), k, url); await casa(); } catch (x) { avvisa(x.message, 7000); } f.value = ''; } });
+  schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Non riesco ad aprire il cantiere' }), el('p', { text: e.message })), bottone('Riprova', () => location.reload(), 'v'),
+    el('div', { class: 'box', style: 'margin-top:22px' }, el('b', { text: 'Oppure in due passi' }), el('p', { text: 'Scarica il file, poi torna qui e sceglilo.' }), el('a', { class: 'b link', href: scaricabile(url), target: '_blank', rel: 'noopener noreferrer', text: '1. Scarica il file' }), bottone('2. Scegli il file scaricato', () => f.click())), f);
+}
 function errore(e) { schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Non riesco ad aprire il cantiere' }), el('p', { text: e.message })), bottone('Riprova', () => location.reload(), 'v')); }
 async function avvia() {
   preparaSenzaRete();
   const h = new URLSearchParams(location.hash.slice(1)), url = h.get('p') && new URL(h.get('p'), location.href).href, k = h.get('k');
   const L = await DB.tutti('cantieri'); let c = url ? L.find((x) => x.url === url && x.k === k) : L.length === 1 ? L[0] : null;
   if (url && k) {                                  // cantiere già sul telefono: si apre subito, e se c'è rete si controlla se è cambiato
-    if (!c) { schermata('Cantiere', 'preparo il cantiere sul telefono', el('div', { class: 'box' }, el('b', { text: 'Un momento…' }), el('p', { id: 'stato', text: 'scarico' }), el('p', { text: 'Si fa una volta sola: poi funziona anche senza rete.' }))); c = await installa(await scarica(url), k, url); }
+    if (!c) { schermata('Cantiere', 'preparo il cantiere sul telefono', el('div', { class: 'box' }, el('b', { text: 'Un momento…' }), el('p', { id: 'stato', text: 'scarico' }), el('p', { text: 'Si fa una volta sola: poi funziona anche senza rete.' }))); try { c = await installa(await scarica(url), k, url); } catch (e) { aMano(e, url, k); return; } }
     else if (navigator.onLine) aggiorna(c).catch(() => { /* resta la copia sul telefono */ });
   }
   const cod = h.get('c'), nt = +h.get('t');           // codice QR stampato su una tavola: #c=<cantiere>&t=<numero>, senza chiave
