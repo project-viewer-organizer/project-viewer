@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PVM · Project Viewer &amp; Organizer · Manuale / Manual</title>
+<!-- Generato da tools/build_manual.py: NON modificare questo file, modificare manual/*.md -->
+<style>
+body{margin:0;font:15px/1.6 system-ui,"Segoe UI",Inter,sans-serif;color:#1d2a30;background:#f4f7f6}
+.barra{position:sticky;top:0;background:#1f7a4d;color:#fff;display:flex;gap:10px;align-items:center;padding:8px 18px;z-index:2}
+.barra b{flex:1}.barra button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:7px;padding:4px 10px;font:inherit;font-size:13px;cursor:pointer}
+.barra button[aria-pressed=true]{background:#fff;color:#1f7a4d}
+main{max-width:920px;margin:0 auto;padding:10px 26px 60px;background:#fff;min-height:100vh;box-shadow:0 0 18px rgba(0,0,0,.05)}
+h1{color:#1f5c3f;font-size:26px}h2{color:#1f5c3f;border-bottom:2px solid #d6e5dc;padding-bottom:3px;margin-top:34px}h3{color:#30533f}h4{color:#30533f;margin:18px 0 4px}
+nav{background:#f3f7f5;border:1px solid #d6e5dc;border-radius:10px;padding:6px 14px;margin:14px 0}nav ol{margin:6px 0;columns:2}
+table{border-collapse:collapse;margin:10px 0;width:100%}th,td{border:1px solid #d9e1e4;padding:5px 9px;text-align:left;vertical-align:top}th{background:#eef3f1}
+code{background:#eef2f3;border-radius:4px;padding:1px 5px;font-size:13px}
+a{color:#1f6fb2}
+@media print{.barra{display:none}main{box-shadow:none;max-width:none}nav ol{columns:1}}
+@media (max-width:700px){nav ol{columns:1}main{padding:6px 14px 40px}}
+</style></head>
+<body>
+<div class="barra"><b>PVM · Project Viewer &amp; Organizer · <span data-l="it">Manuale d'uso</span><span data-l="en">User manual</span></b>
+<button data-sel="it">Italiano</button><button data-sel="en">English</button><button onclick="print()" title="Stampa / Print">🖨</button></div>
+<main>
+<section data-l="it">
+<h1 id="it-project-viewer-organizer-manuale-d-uso">Project Viewer &amp; Organizer: manuale d'uso</h1>
+<nav><ol><li><a href="#it-1-avvio-e-scelta-del-progetto">Avvio e scelta del progetto</a></li><li><a href="#it-2-elenco-dei-file">Elenco dei file</a></li><li><a href="#it-3-visualizzare-i-file">Visualizzare i file</a></li><li><a href="#it-4-modelli-ifc">Modelli IFC</a></li><li><a href="#it-5-confronto-di-file-e-cartelle">Confronto di file e cartelle</a></li><li><a href="#it-6-riassunto-del-progetto">Riassunto del progetto</a></li><li><a href="#it-7-organizer-finestre-unione-pdf-automazione">Organizer: finestre, unione PDF, automazione</a></li><li><a href="#it-8-pvm-come-strumento-di-controllo-del-progetto">PVM come strumento di controllo del progetto</a></li><li><a href="#it-9-configurazione">⚙ Configurazione</a></li><li><a href="#it-10-tasti-rapidi">Tasti rapidi</a></li><li><a href="#it-11-riservatezza-e-sicurezza">Riservatezza e sicurezza</a></li><li><a href="#it-12-aggiornare-questo-manuale">Aggiornare questo manuale</a></li></ol></nav>
+<p>Versione del manuale: <b>2.3.0</b>, 15/12/2026. Si apre con il tasto <b>?</b> in alto a destra o con <b>F1</b>.</p>
+<p><b>PVM</b> è la sigla di <b>Project Viewer &amp; Organizer</b>: compare nel logo, nel titolo della finestra («PVM · nome del progetto») e nel piè di pagina insieme alla versione. Nel manuale si usano indifferentemente «PVM» e «Project Viewer».</p>
+<p>Project Viewer mostra il contenuto di una cartella di progetto (disegni, modelli IFC, relazioni, fogli di calcolo, immagini) <b>senza modificare nulla</b>. Funziona senza internet. È disponibile in due versioni:</p>
+<ul><li>
+<b>PC (Windows e Mac)</b>: legge direttamente una cartella del computer.
+</li><li>
+<b>App web (iPad, Android, qualsiasi browser)</b>: apre una cartella o uno ZIP scelto dal dispositivo.
+</li></ul>
+<h2 id="it-1-avvio-e-scelta-del-progetto">1. Avvio e scelta del progetto</h2>
+<ol><li>
+Avvia <b>Project Viewer</b> (su Windows <code>Project Viewer.exe</code>, su Mac <code>Project Viewer.command</code>).
+ La prima volta Windows può mostrare <b>«PC protetto da Windows»</b> (SmartScreen), perché il programma non è firmato digitalmente: fai clic su <b>Ulteriori informazioni → Esegui comunque</b> (una volta sola). Per evitarlo, prima di decomprimere: tasto destro sullo ZIP scaricato → Proprietà → <b>Annulla blocco</b>. Sul Mac, la prima volta: tasto destro → Apri.
+</li><li>
+Scegli la cartella del progetto con l'esploratore interno: <b>⌂ Inizio</b> mostra Dropbox, Desktop, Documenti e i dischi; <b>↑ Su</b> risale di un livello. Puoi anche incollare un percorso.
+</li><li>
+Per cambiare progetto usa <b>📂 Apri un altro progetto…</b>.
+</li></ol>
+<p>Chiudendo la finestra il programma termina.</p>
+<h3 id="it-telefono-e-tablet-app-web">Telefono e tablet (app web)</h3>
+<p>Su iPhone, iPad e Android l'app web si apre con un'interfaccia a tasti grandi.</p>
+<ol><li>
+<b>Installa l'app</b> prima di aggiungere i progetti. iPhone e iPad: in Safari, Condividi, poi <b>Aggiungi alla schermata Home</b>. Android: in Chrome, ⋮, poi <b>Installa app</b>. Se l'app non è installata, Safari può cancellare i progetti dopo qualche giorno che non si usano.
+</li><li>
+<b>Aggiungi progetto</b>: da uno ZIP, da una cartella (se il sistema lo consente) o da singoli file. Il progetto resta sul dispositivo e si riapre anche senza rete. Con <b>⋮</b> sulla scheda si cambia il nome o si toglie dal dispositivo. Se lo aggiungi di nuovo con lo stesso nome, puoi aggiornarlo.
+</li><li>
+In basso: <b>Modello</b>, <b>Tavole</b> (DWG, DXF e PDF con «tavola», «pianta», «sezione»… nel nome) e <b>File</b> (l'elenco completo, con ricerca, capitoli e filtri). Toccando di nuovo la sezione in cui sei si torna all'elenco.
+</li><li>
+Nel modello: un dito ruota, due dita spostano e ingrandiscono. I tasti a destra inquadrano tutto, aprono piani e discipline, tagliano il modello, fanno camminare al suo interno e misurano fra due punti. Con <b>⋯</b> trovi tutti gli altri comandi.
+</li><li>
+<b>Tocca un elemento</b> per vedere nome, dati principali e, con <b>Tutti i dati</b>, tutte le proprietà. La lente cerca un elemento per nome, tipo, disciplina o GlobalId.
+</li><li>
+Sul tablet, <b>Affiancati</b> mostra insieme i file aperti, per esempio una tavola e il modello.
+</li></ol>
+<p>Dal menu <b>⋮</b> si passa all'<b>Interfaccia completa, come sul computer</b>, e da lì si torna indietro con <b>📱 Interfaccia a tasti grandi</b>.</p>
+<h2 id="it-2-elenco-dei-file">2. Elenco dei file</h2>
+<ul><li>
+<b>Ricerca</b>: scrivi una parte del nome o del percorso. Accetta i caratteri jolly <code>*</code> (qualsiasi testo) e <code>?</code> (un carattere).
+</li><li>
+<b>Capitolo</b>: mostra solo una cartella (e le sue sottocartelle). In alternativa premi <b>◎</b> accanto a una cartella. <b>↑ Su</b> e <b>Tutto il progetto</b> tornano indietro.
+</li><li>
+<b>Filtri per tipo</b>: scritti per esteso (Disegni CAD, Modelli IFC, Word, Excel e fogli, Immagini, Computi, Mappe GIS, Modelli 3D, Testi, Archivi, Altro) con sotto le estensioni presenti; passando il mouse si vede l'elenco completo. Ogni file compare <b>una sola volta</b>: se i file filtrati sono 12 o meno e stanno in due o più cartelle, compaiono in un elenco diretto in cima (con il nome della cartella) e l'albero non viene ripetuto; se stanno in una cartella sola, si vede solo l'albero aperto su quella cartella.
+</li><li>
+<b>Fumetti</b>: fermando il mouse su un pulsante compare una spiegazione.
+</li><li>
+<b>Solo ultime versioni</b>: nasconde le revisioni superate.
+<ul><li>
+Se il nome contiene <code>revNN</code>, <code>VersNN</code>, <code>_vN</code> o una lettera di revisione, vale la revisione più alta.
+</li><li>
+Se il nome non ha la revisione, si confrontano i file con lo stesso nome a meno di date, copie e parole come <i>old</i>, <i>finale</i>, <i>bozza</i>, <i>(1)</i>, <i>- Copia</i>. Vale quello con la <b>data di modifica più recente</b>. Accanto al nome compare la data (★ = più recente).
+</li></ul>
+</li><li>
+<b>⟳ Rileggi file</b> (F5) aggiorna l'elenco; lo fa anche da solo ogni 30 s.
+</li><li>
+<b>⟳ Ricarica</b> (sopra la vista, <code>Maiusc+F5</code>) rilegge dal disco il file aperto, per esempio dopo che un calcolo lo ha riscritto.
+</li><li>
+<b>⟲ Chiudi tutto e ricarica</b> (in alto, <code>Ctrl+F5</code>) chiude tutte le viste aperte (anche le finestre staccate), svuota le memorie del programma e rilegge l'elenco dei file. I file non si riaprono da soli: quelli riaperti dall'elenco vengono letti di nuovo dal disco, quindi si vedono sicuramente le ultime versioni salvate. Con <b>● Aggiorna da solo</b> acceso (cap. 7) i file aperti si aggiornano senza premere nulla.
+</li><li>
+<b>☰ Elenco</b> nasconde o mostra l'elenco, per allargare la vista.
+</li></ul>
+<h2 id="it-3-visualizzare-i-file">3. Visualizzare i file</h2>
+<p>Fai clic su un file: si apre in una scheda. Formati principali:</p>
+<table><thead><tr><th>Tipo</th><th>Come si vede</th></tr></thead><tbody><tr><td>PDF</td><td>visualizzatore del browser (zoom, ricerca, stampa)</td></tr><tr><td>DWG, DXF</td><td>disegno vettoriale con layer, zoom e misura</td></tr><tr><td>DXF 3D</td><td>badge arancione <b>DXF 3D</b> (nome con «3D»): si apre in assonometria con orbita 3D (sinistro ruota, destro/centrale/Maiusc sposta), viste <i>Vista del file</i> (quella salvata nel DXF), <i>Pianta</i>, <i>Iso SO/SE/NE/NO</i>, <i>Fronte</i>, <i>Lato</i>, assonometria o prospettiva, layer, testi. Ogni DXF ha anche il pulsante <b>🧊 Vista 3D</b>, che dice «Disegno 3D» quando trova quote Z; <i>Vista 2D</i> torna alla pianta. <b>⤢ Zoom tutto</b> (o doppio clic) e <b>⬚ Zoom finestra</b> inquadrano solo i layer accesi: spegnendo un layer molto esteso (es. una linea MT esterna) l'edificio torna a pieno schermo. <b>⇩ Crea IFC</b> scrive un IFC nuovo, nello schema scelto in ⚙ Configurazione → Modelli IFC (IFC2x3, IFC4 o IFC4.3; predefinito IFC4), <code>&lt;nome&gt;_da_DXF.ifc</code>, nella cartella Download; il DXF non viene toccato. Contiene un elemento per ogni entità o blocco, raggruppati per layer. La classe è dedotta dal nome del layer («canali» = canale, «tubi» = tubo, «passerelle» = passerella, altrimenti elemento generico) e la sigla di disciplina dal layer (XX_HVAC → HVAC). Le facce diventano superfici triangolate; le linee 3D diventano tubi grafici da 3 cm di diametro, che non è il diametro reale, più il loro asse. Il Pset <i>PV_DXF</i> riporta layer, entità e blocco. Si esporta solo la geometria, non i dati BIM: materiali, diametri, sistemi e piani vanno completati nel programma di modellazione. Le superfici 3D si leggono se sono 3DFACE o POLYFACE (polilinee a facce); le entità MESH non vengono disegnate («Nessuna geometria disegnabile»): chi produce DXF 3D da script deve usare POLYFACE.</td></tr><tr><td>IFC</td><td>modello 3D (vedi capitolo 4)</td></tr><tr><td>DOCX</td><td>anteprima impaginata; DOC, RTF, PPT con Office installato (convertiti in PDF su una copia temporanea)</td></tr><tr><td>XLSX, XLS, CSV</td><td>fogli con le formule ricalcolate</td></tr><tr><td>Immagini, testo, video</td><td>visualizzatori del browser</td></tr><tr><td>P7M</td><td>estrae e mostra il documento firmato</td></tr><tr><td>Computi XPWE (PriMus)</td><td>vista <b>📄 Documento</b> come la stampa A4 (riporti, riepilogo, prezzi in lettere) o <b>▦ Tabella</b>; schede Riepilogo, Computo, Elenco prezzi, Analisi, Dati generali; ricerca; <b>⇩ Excel</b></td></tr><tr><td>Archivi ZIP, RAR, 7Z, TAR</td><td>contenuto sfogliabile senza estrarre; si apre ogni file dell'archivio. <b>🗜</b> sotto l'elenco comprime una o più cartelle in ZIP o 7Z (RAR se c'è WinRAR) nella cartella Download</td></tr><tr><td>Immagini (anche TIFF, HEIC)</td><td>zoom con la rotella, rotazione, dati EXIF e posizione GPS, ← → per le altre immagini della cartella; un TIFF georeferenziato si apre anche come mappa</td></tr><tr><td>Modelli 3D e nuvole di punti</td><td>STL, OBJ, glTF/GLB, PLY, 3MF, STEP, IGES; LAS, LAZ, XYZ, E57: orbita, viste, sezione, misure</td></tr><tr><td>Mappe GIS</td><td>shapefile (con DBF e PRJ), GeoJSON, KML/KMZ, GPX, GeoTIFF; <b>＋ Aggiungi strato</b> con gli altri file GIS della cartella</td></tr><tr><td>Testi e risultati di calcolo</td><td>anche .idf, .err, .out, .dat, .inp…: oggetti EnergyPlus in grassetto, Warning in giallo, Severe/Fatal in rosso</td></tr></tbody></table>
+<p>Sopra la vista: <b>Anteprima di stampa</b>, <b>Stampa con Windows…</b> (stampante o plotter, formato, copie), <b>Mostra in cartella</b>, <b>Apri con programma…</b>.</p>
+<h3 id="it-sola-lettura-e-apri-con-programma">🔒 Sola lettura e «Apri con programma…»</h3>
+<p>Project Viewer <b>visualizza e stampa, non modifica mai</b> i file del progetto (etichetta «🔒 Sola lettura» in alto). La modifica si fa solo per scelta esplicita, <b>fuori dal viewer</b>:</p>
+<ol><li>
+<b>Apri con programma…</b> apre una finestra che avvisa che si esce dal viewer;
+</li><li>
+si sceglie il programma: quello fissato in ⚙ Configurazione per quel tipo di file, il <b>predefinito</b> del sistema, oppure <b>lo si sceglie sul momento dall'elenco dei programmi installati</b> (es. FreeCAD per gli IFC), con una casella di ricerca e in cima i <i>consigliati</i> per quel tipo di file; se un programma non è in elenco, <i>«Non è in elenco: cerca il file .exe…»</i>. C'è anche la finestra «Apri con» di Windows; sul Mac l'elenco delle applicazioni. La spunta <i>Ricorda il programma scelto</i> lo fissa per quel tipo di file (si cambia in ⚙ Configurazione, che usa lo stesso elenco). Se il tipo di file non ha un programma predefinito, la scelta sul momento è proposta da sola;
+</li><li>
+per default si apre una <b>copia temporanea in sola lettura</b> (in <code>%LOCALAPPDATA%\ProjectViewer\aperti</code>, tolta dopo 7 giorni): il file del progetto resta intatto;
+</li><li>
+solo spuntando <b>«Consenti la modifica del file originale»</b> (con conferma) si apre il file vero, e i salvataggi lo cambiano.
+</li></ol>
+<p>In ⚙ Configurazione → <i>Apri con programma</i> si associa un programma a ogni estensione (es. <code>dwg</code> → nanoCAD, <code>ifc</code> → un visualizzatore BIM).</p>
+<h2 id="it-4-modelli-ifc">4. Modelli IFC</h2>
+<ul><li>
+<b>Orbita</b>: sinistro ruota, destro sposta, rotella zoom.
+</li><li>
+<b>Inquadrature</b> (contano solo le discipline e gli elementi visibili):
+<ul><li>
+<b>⛶ Inquadra</b> (<code>Z</code>): l'edificio, cioè la parte principale, senza gli elementi isolati e lontani (es. un allaccio lungo centinaia di metri);
+</li><li>
+<b>⊞ Tutto</b> (<code>Maiusc+Z</code>): tutto ciò che è visibile;
+</li><li>
+<b>◎ Selezione</b>: l'elemento selezionato o quelli isolati;
+</li><li>
+<b>⬚ Finestra</b>: si trascina un rettangolo sulla parte da ingrandire.
+ La griglia e il terreno si adattano all'area visibile: spegnendo una disciplina lontana (es. l'allaccio elettrico) l'edificio torna a piena scala.
+</li></ul>
+</li><li>
+<b>Cammina</b> (a piedi): occhi a 1,6 m dal pavimento, gravità (si sale e si scende con i solai); pareti e impianti fermano a 30 cm, <b>le porte si attraversano</b>. Il tasto <code>C</code> spegne e riaccende le collisioni per passare un muro.
+</li><li>
+<b>Vola</b> (volo libero): niente gravità né collisioni, si attraversano pareti e solai e si sale sopra l'edificio con <code>E</code>/<code>Q</code> o <code>PagSu</code>/<code>PagGiù</code>.
+</li><li>
+Comandi di Cammina e Vola: <code>W A S D</code> o frecce, mouse per guardare (clic sulla vista per il mouse-camera, oppure trascinare), <code>Maiusc</code> veloce, <code>Esc</code> per uscire.
+</li><li>
+<b>Partenza</b> (pannello Navigazione): <i>dalla vista attuale</i> (Vola parte da dove sei, anche da fuori; Cammina scende sul pavimento del locale al centro dello schermo), <i>dal centro dell'edificio</i>, da un locale scelto in <b>Punti di vista</b>, oppure con <b>📍 Entra con un clic sul pavimento</b>.
+</li><li>
+<b>Misura</b>: due clic sul modello.
+</li><li>
+<b>✦ Realistico</b>: materiali (intonaco, calcestruzzo, vetro, acciaio, rame, lamiera zincata…), luce del sole con ombre e riflessi. Premendolo di nuovo si torna ai <b>colori per disciplina</b>.
+</li><li>
+<b>✂ Sezione</b>:
+<ul><li>
+<b>Orizzontale (quota z)</b> o <b>Verticale (x o y)</b>: si sposta il piano con il cursore; <b>Inverti</b> cambia il lato tagliato.
+</li><li>
+<b>Box di sezione</b>: sei cursori (x, y, quota min/max) isolano una parte dell'edificio.
+</li><li>
+<b>Campitura del taglio</b>: colora le parti tagliate come in una sezione CAD.
+</li></ul>
+</li><li>
+<b>Piani</b>: <i>Solo</i> un piano, <i>Pianta</i> (taglio a +1,20 m), vista esplosa. Il menu <b>Esplodi</b> sceglie come separare il modello: <i>per piano</i> (i piani salgono uno sull'altro), <i>per ambienti</i> (i locali, con il loro contenuto, si allontanano dal centro e compaiono come volumi colorati) o <i>per disciplina</i> (architettonico, HVAC, elettrico… impilati); il cursore regola la distanza.
+</li><li>
+<b>✂ Sezione</b> (tasto <code>X</code>, pulsante arancione; funziona anche in Cammina e Vola) è un interruttore: premuto di nuovo, o con <i>✕ Togli sezione</i>, il modello torna intero. Pulsanti: <i>⬓ Orizzontale</i>, <i>◧ Verticale x</i> (est-ovest), <i>◨ Verticale y</i> (nord-sud), <i>▣ Box</i>, oppure <b>Su una superficie</b>: un clic su una parete, un solaio o un elemento e il piano diventa parallelo a quella faccia; il cursore lo fa avanzare nel modello, <i>Inverti</i> tiene l'altra parte.
+</li><li>
+<b>Qualità</b> (nella barra e in ⚙ Configurazione): <i>Base</i> = disegno veloce; <i>Alta</i> = ombreggiatura dei contatti negli spigoli e negli angoli, spigoli sottili, anti-aliasing, ombre nitide attorno a chi cammina; <i>Massima</i> = come Alta a piena risoluzione (scheda grafica dedicata).
+</li><li>
+<b>Spostare la vista</b> (pan): tasto destro o centrale, oppure <b>Maiusc + sinistro</b>, oppure il pulsante <b>✥ Sposta</b> e poi il sinistro. Su tablet: due dita. Nelle tavole DWG/DXF si sposta con qualsiasi tasto.
+</li><li>
+<b>Pannelli laterali</b> (☰ Modelli, ☰ Proprietà). Il modo si sceglie in ⚙ Configurazione:
+<ul><li>
+<b>fissi</b>: si chiudono con ☰;
+</li><li>
+<b>a scomparsa</b>: resta un bordo sottile e il pannello si apre passandoci sopra col mouse (☰ lo blocca aperto);
+</li><li>
+<b>flottanti</b>: finestre da spostare con la barra verde e ridimensionare dall'angolo.
+</li></ul>
+</li><li>
+<b>Schema IFC</b>: PVM legge da solo IFC2x3, IFC4 e IFC4.3. Nell'elenco <i>Modelli IFC</i> accanto al nome di ogni file aperto compare lo schema (es. «· IFC4»; passando il mouse si legge il nome completo), e lo stesso dato compare nel messaggio di apertura. Serve a capire subito se un modello viene da un programma che esporta in uno schema diverso da quello concordato nel capitolato BIM.
+</li><li>
+<b>Modello federato al volo</b>: nell'elenco <i>Modelli IFC del progetto</i> si spuntano i file da sovrapporre (es. architettonico + HVAC) e si preme <b>⧉ Federa selezionati</b>; con un clic su un nome lo si aggiunge a quelli già aperti. Sotto l'elenco ogni file aperto si può <b>Nascondere</b> o <b>Mostrare</b>. I file non vengono modificati.
+</li><li>
+<b>⚠ Controlla interferenze</b>: prima confronta gli ingombri degli elementi visibili, poi controlla davvero i triangoli. Segnala solo gli elementi che si compenetrano o che stanno uno dentro l'altro, con la compenetrazione minima scelta (2-25 cm). La spunta <i>anche nella stessa disciplina</i> controlla anche, per esempio, tubi H2 contro tubi H2.
+<ul><li>
+<b>Regole…</b>: coppie di elementi che si toccano per costruzione (pilastro×solaio, parete×solaio, trave×pilastro, porta×parete…). Si possono spegnere, aggiungere o ripristinare. Le interferenze di queste coppie <b>non spariscono</b>: restano in elenco <b>in grigio</b> come <i>falsi positivi</i>. La spunta <b>Mostra falsi positivi</b> le mostra o le nasconde.
+</li><li>
+<b>Categorie automatiche</b>: ogni interferenza è assegnata a una di quattro categorie, mostrate in quest'ordine:
+<ul><li>
+<i>Collisioni reali</i>: da risolvere nei modelli (es. tubo che entra per metà in un muro, quadro dentro una parete).
+</li><li>
+<i>Attraversamenti</i>: canale, tubo o passerella che passa da parte a parte un muro, un solaio, una trave o una fondazione, oppure serranda o bocchetta montata nel muro. Non sono errori: servono foro, manicotto o sigillatura REI nella posizione indicata.
+</li><li>
+<i>Incassati</i>: l'impianto sta tutto dentro l'elemento edile (sottotraccia, annegato nel massetto): da confermare o spostare.
+</li><li>
+<i>Falsi positivi</i>: contatti costruttivi esclusi dalle regole (anche staffe e mensole ancorate a pareti e solai, pozzetti nelle pavimentazioni) o segnati a mano.
+</li></ul>
+</li><li>
+Elenco: dentro ogni categoria, raggruppato per coppia di discipline e poi per coppia di tipi (es. <i>ARC × H2 → Solaio × Tubo: 64</i>). Ogni riga ha uno <b>stato</b>: <i>Aperta</i>, <i>Accettata</i> o <i>Falso positivo</i>. Lo stato resta salvato su questo PC. Un clic sulla riga isola i due elementi: il più grande diventa trasparente, il più piccolo giallo.
+</li><li>
+<b>Come riportare le interferenze nel programma di modellazione</b>:
+<ul><li>
+<b>⇩ BCF</b> crea un file <i>.bcfzip</i> (BCF 2.1, lo standard buildingSMART per scambiare segnalazioni tra programmi BIM). Contiene un argomento per ogni interferenza, con titolo, stato, descrizione, punto di vista della camera, immagine e <b>GUID IFC</b> dei due elementi (A in rosso, B in blu). Si apre nel programma di modellazione con la sua gestione BCF (in Revit, Archicad, Tekla, BlenderBIM e altri, di solito con un plug-in o una funzione «BCF», «Issues» o «Problemi»). Il programma porta direttamente agli elementi da correggere. Dopo la correzione si esporta un nuovo IFC, lo si riapre qui e si rilancia il controllo.
+</li><li>
+<b>⇩ Excel</b>: elenco con stato, classi, nomi, GUID, file e coordinate x, y, z del centro di ogni interferenza, da dare a chi modella o da usare in riunione.
+</li><li>
+<b>⎙ Report PDF</b>: una scheda per interferenza con immagine e dati, da stampare o salvare in PDF.
+</li><li>
+Le esportazioni seguono le categorie. Il report PDF ha un riepilogo iniziale, un'immagine per ogni collisione reale e tabelle compatte per attraversamenti, incassati e falsi positivi. L'Excel ha un foglio Riepilogo e un foglio per categoria. Nel BCF la categoria è nel titolo e nelle etichette; i falsi positivi entrano solo se sono mostrati. I file vanno nella cartella Download.
+</li></ul>
+</li></ul>
+</li><li>
+<b>🤖 Commenta con IA</b> (sotto le interferenze): prepara un testo con riepilogo per categoria e coppia di discipline e l'elenco delle collisioni reali e degli attraversamenti (nomi, compenetrazione, coordinate). Si apre la scheda IA (vedi cap. 6): Claude propone priorità, cause probabili, cosa modificare e quale disciplina deve farlo, e l'elenco dei fori da coordinare.
+</li><li>
+<b>✔ Controlla modello</b> (regole sugli elementi visibili; le soglie si cambiano nel pannello e vanno verificate con le norme del progetto):
+<ul><li>
+<i>Dati mancanti</i>: elementi senza nome, senza tipo (IfcRelDefinesByType), senza materiale, non assegnati a un piano, GlobalId ripetuti.
+</li><li>
+<i>Spazi di manutenzione</i>: davanti ai quadri elettrici e ai trasformatori (predefinito 1,0 m) e su almeno un lato delle apparecchiature (pompe, UTA, compressori, serbatoi…: 0,6 m) deve esserci spazio libero da 10 cm sopra la base fino a 2 m. Un clic sulla riga isola l'elemento (giallo), gli ingombranti (trasparenti) e mostra in arancione la zona da liberare.
+</li><li>
+<i>Porte e vie d'esodo</i>: larghezza delle porte (0,80 m) e delle uscite (1,20 m; uscite riconosciute dal nome: «uscita», «esodo», «emergenza», «sicurezza», «esterna», «antipanico»…) e distanza in linea d'aria dal punto più lontano di ogni locale all'uscita più vicina (45 m). È una stima: il percorso reale va verificato.
+</li><li>
+<i>Coerenza</i>: elementi che stanno alla quota di un piano diverso da quello a cui sono assegnati; locali senza nome.
+</li><li>
+Esportazioni come per le interferenze: <b>⇩ BCF</b> (una segnalazione per elemento), <b>⇩ Excel</b> (riepilogo e un foglio per regola), <b>⎙ Report PDF</b>. <b>🤖 Commenta con IA</b> chiede a Claude cosa correggere prima e come, e se le soglie sembrano adeguate.
+</li></ul>
+</li><li>
+<b>Selezione multipla</b>: clic = un elemento (giallo); <b>Ctrl+clic</b> aggiunge o toglie; <b>＋ Aggiungi</b> fa lo stesso senza Ctrl (tablet); <b>⬚ Seleziona a finestra</b>: trascinando verso destra si prendono gli elementi tutti dentro il rettangolo, verso sinistra anche quelli toccati (come nei CAD), con Ctrl si aggiungono; <b>✕ Deseleziona</b> o Esc toglie tutto. Con più elementi il pannello mostra numero, ingombro totale, conteggi per disciplina e classe e l'elenco (clic = proprietà di quell'elemento). <b>Nascondi</b>, <b>Isola</b>, <b>Trasparente</b>, <b>Zoom selezione</b> e il tasto <b>F</b> valgono per tutto il gruppo.
+</li><li>
+Elemento selezionato: <b>Nascondi</b>, <b>Isola</b>, <b>Trasparente</b>, <b>Mostra tutto</b>; proprietà IFC nel pannello a destra.
+</li><li>
+<b>PNG</b> salva l'immagine della vista; <b>Stampa</b> la manda alla stampante.
+</li></ul>
+<h2 id="it-5-confronto-di-file-e-cartelle">5. Confronto di file e cartelle</h2>
+<p>In alto, <b>▣ Uno / ▥ Affiancati / ❐ Finestre</b> decide come si vedono i file aperti:</p>
+<ul><li>
+<b>Uno</b>: una scheda alla volta.
+</li><li>
+<b>Affiancati</b>: tutti i file aperti uno accanto all'altro (fino a 4 colonne).
+</li><li>
+<b>Finestre</b>: finestre libere, da spostare (barra del titolo) e ridimensionare (angolo in basso a destra).
+</li></ul>
+<p>Il file con la barra verde è quello attivo: i pulsanti di stampa e apertura agiscono su di lui.</p>
+<p><b>Confronto di due cartelle</b>:</p>
+<ol><li>
+Premi <b>⇄</b> sulla prima cartella (cartella A).
+</li><li>
+Premi <b>⇄</b> sulla seconda (cartella B).
+</li></ol>
+<p>Si apre una tabella con i file abbinati per percorso:</p>
+<ul><li>
+<i>Diverso</i>: stessa posizione ma dimensione o data diverse; in verde il più recente.
+</li><li>
+<i>Revisione diversa</i>: stesso documento, revNN diversa.
+</li><li>
+<i>Solo in A</i> e <i>Solo in B</i>.
+</li><li>
+<i>Uguale</i>.
+</li></ul>
+<p><b>Affianca</b> apre i due file uno accanto all'altro.</p>
+<h3 id="it-differenze-nel-contenuto-pdf-word-excel">Differenze nel contenuto (PDF, Word, Excel)</h3>
+<p>Con un PDF, un Word (DOCX), un PowerPoint (PPTX), un file di testo/CSV o un Excel aperto, il pulsante <b>≠ Confronta…</b> propone le altre versioni dello stesso documento e i file aperti dello stesso tipo; si può anche scegliere qualsiasi altro file. Nel confronto di cartelle, il pulsante <b>≠ Differenze</b> fa lo stesso sulla riga.</p>
+<ul><li>
+<i>Testi</i> (PDF, Word, PowerPoint, TXT, CSV): due colonne, A (più vecchio) a sinistra e B (più recente) a destra. Rosso barrato = solo in A, verde = solo in B; nelle righe modificate sono evidenziate le singole parole. Le righe uguali sono raccolte («… N righe uguali»), <b>▲ Precedente / ▼ Successiva</b> passano da una differenza all'altra, <b>Solo le differenze</b> nasconde il resto. Si confronta il testo, non l'impaginazione: un disegno o un'immagine cambiati non vengono segnalati.
+</li><li>
+<i>Excel</i> (XLSX, XLS, ODS): per ogni foglio, l'elenco delle celle modificate, aggiunte o tolte, con valore e formula; i fogli presenti in un solo file sono segnalati.
+</li></ul>
+<p><b>🤖 Spiega le differenze</b> (in alto, nel confronto): prepara l'elenco delle sole righe o celle cambiate e chiede a Claude cosa è cambiato nella sostanza, cosa solo nella forma e cosa verificare negli altri documenti.</p>
+<p>Il confronto avviene sul computer o sul tablet: i file non vengono inviati né modificati. I DOC e XLS molto vecchi vanno prima salvati nel formato nuovo; i PDF fatti solo di immagini (scansioni) non hanno testo da confrontare.</p>
+<h2 id="it-6-riassunto-del-progetto">6. Riassunto del progetto</h2>
+<p><b>Σ Riassunto</b> riguarda tutto il progetto o il capitolo scelto con ◎.</p>
+<ul><li>
+<b>Riepilogo (gratuito, calcolato sul dispositivo)</b>:
+<ul><li>
+numero di file, cartelle e dimensione;
+</li><li>
+date, tipi di file, cartelle;
+</li><li>
+documenti con più revisioni e revisioni superate;
+</li><li>
+ultimi file modificati, file più grandi, possibili doppioni.
+</li></ul>
+</li><li>
+<b>Riassunto dei contenuti con l'intelligenza artificiale</b>, solo a richiesta:
+<ol><li>
+<b>① Prepara il testo per Claude</b>: indice della cartella e brevi estratti di relazioni, documenti Word, fogli e PDF. Il testo si può controllare prima di usarlo.
+</li><li>
+<b>📋 Copia e apri claude.ai</b> (<i>gratuito</i>): incolla (Ctrl+V) nella chat e invia. Usa il tuo abbonamento Claude, senza costi in più. <b>💾 Salva .txt</b> lo salva in un file.
+</li><li>
+<b>⚡ Invia con la mia chiave API</b> (<i>facoltativo, a pagamento a consumo</i>): il programma chiede il riassunto e lo mostra. Prima dell'invio compare la stima del costo, di solito pochi centesimi.
+</li><li>
+<b>🖥 Modello locale (Ollama)</b>, solo su PC: se Ollama è installato, il riassunto è gratuito e resta sul computer.
+</li></ol>
+</li></ul>
+<h3 id="it-altre-funzioni-con-l-intelligenza-artificiale">Altre funzioni con l'intelligenza artificiale</h3>
+<p>Tutte aprono la stessa <b>scheda IA</b>: il testo da inviare è visibile e modificabile, e si sceglie la strada (claude.ai gratis con copia e incolla, chiave API con stima del costo, Ollama locale). Nulla lascia il dispositivo finché non si preme un pulsante di invio.</p>
+<ul><li>
+<b>🤖 Analizza</b> (sul file aperto: PDF, Word, Excel, PowerPoint, testo): scheda IA del singolo documento con il menu <b>Tipo di analisi</b>:
+<ul><li>
+<ul><li>
+<b>Riassunto</b>: scopo, valori principali, prescrizioni e punti aperti;
+</li><li>
+<b>Analisi logico-grammaticale</b>: grammatica, sintassi, punteggiatura, refusi e stile tecnico, in una tabella con pagina, testo originale e correzione proposta;
+</li><li>
+<b>Analisi semantica</b>: coerenza logica, frasi ambigue, termini usati in modo incoerente (con glossario proposto), affermazioni non giustificate, contraddizioni interne, prescrizioni vaghe;
+</li><li>
+<b>Analisi esegetica su un argomento</b>: si scrive l'argomento (es. «ventilazione dei locali con idrogeno»); l'IA ricostruisce cosa dice il documento su quel tema, le norme citate, le interpretazioni possibili, le implicazioni e le lacune. Nei documenti lunghi si inviano solo le pagine più pertinenti all'argomento;
+</li><li>
+<b>Revisione tecnica</b>: come <b>🔎 Revisiona</b>.
+</li></ul>
+</li></ul>
+</li></ul>
+<p>Il testo porta i numeri di pagina, così l'IA li cita. Un documento lungo è diviso in <b>parti per pagine</b> (menu «Documento lungo, diviso in parti»): si invia una parte alla volta, anche nella stessa chat di claude.ai. Le vie di invio sono le solite tre: claude.ai gratis, la tua chiave API, Ollama.</p>
+<ul><li>
+<b>🤖 Chiedi</b> (in alto): si scrive una domanda sul progetto o sul capitolo scelto, per esempio «Quali documenti citano la classe sismica e con quali valori?». Il programma prepara l'indice e gli estratti dei documenti, mettendo per primi quelli che contengono le parole della domanda; la risposta cita i file da cui viene.
+</li><li>
+<b>🤖 Spiega le differenze</b> (cap. 5) e <b>🤖 Commenta con IA</b> per interferenze e controllo modello (cap. 4).
+</li></ul>
+<p>Le risposte dell'IA possono contenere errori: vanno sempre controllate sui documenti.</p>
+<h3 id="it-esame-degli-elaborati">🔎 Esame degli elaborati</h3>
+<p><b>🔎 Esame</b> (in alto) apre una scheda con sei controlli sul progetto o sul capitolo scelto con ◎ (il titolo della scheda dice quale, es. <i>Esame · 02_PROGETTO_ESECUTIVO</i>). Come le altre viste, la scheda si può <b>⧉ Staccare</b> su un altro monitor, <b>☐ Massimizzare</b> e tenere aggiornata con <b>● Aggiorna da solo</b>.</p>
+<p>Regole comuni:</p>
+<ul><li>
+la ricerca si fa sul dispositivo, gratis e senza inviare nulla; <b>🤖 Commenta con IA</b> prepara un testo per Claude (claude.ai, chiave API o modello locale) solo se lo chiedi;
+</li><li>
+per ogni documento si usa <b>solo l'ultima revisione</b> (anche fra cartelle diverse) e il <b>PDF</b> se c'è anche il Word;
+</li><li>
+ogni risultato ha il <b>collegamento al file e alla pagina</b> (o al foglio Excel) in cui si trova: un clic apre il documento;
+</li><li>
+ogni controllo si scarica con <b>⇩ Excel</b>;
+</li><li>
+sono ricerche automatiche: segnalano dove guardare, la decisione resta del progettista.
+</li></ul>
+<h4 id="it-1-congruenza-fra-elaborati">1. Congruenza fra elaborati</h4>
+<p><b>▶ Controlla congruenza</b> legge i documenti più recenti dell'ambito (PDF, Word, Excel, PowerPoint, testo; la riga in alto dice quanti) e mostra quattro contatori:</p>
+<table><thead><tr><th>Contatore</th><th>Cosa conta</th></tr></thead><tbody><tr><td>citazioni di revisioni superate</td><td>un documento cita un altro elaborato con una revisione vecchia (es. «R-STR-01 rev01» quando in cartella c'è la rev07). Le righe dello storico delle revisioni sono escluse</td></tr><tr><td>parametri con valori diversi</td><td>classi e parametri che devono essere unici nel progetto: classe d'uso, zona sismica, categoria di sottosuolo, ag, vita nominale, classe energetica…</td></tr><tr><td>dati con valori diversi</td><td>stessa etichetta e stessa unità con numeri diversi (importi, potenze, portate, superfici, distanze…)</td></tr><tr><td>dati letti</td><td>quanti dati numerici con etichetta sono stati trovati: dà la misura di quanto è stato controllato</td></tr></tbody></table>
+<p>Sotto i contatori:</p>
+<ul><li>
+le tabelle <b>informative</b> (livello SIL, calcestruzzi, acciai, REI, zone ATEX) elencano i valori trovati con i documenti e le pagine. Valori diversi qui sono normali, perché riguardano elementi diversi: servono a vedere in un colpo d'occhio, per esempio, quali funzioni sono SIL 1, 2 o 3 e dove sono scritte;
+</li><li>
+la tabella <b>Stesso dato con valori diversi</b> riporta per ogni dato i valori, il file, la pagina e la frase da cui vengono.
+</li></ul>
+<p><i>Come leggere i risultati</i> (esempio reale di un progetto esecutivo): «fiamma jet fire | m» vale 13,3 m in un foglio HAZOP e 2 m nella relazione HAZOP. Leggendo le frasi riportate si vede che sono due scenari diversi (rottura a piena sezione Ø 9 mm e perdita piccola): <b>non è un errore</b>. Anche i diversi livelli SIL della tabella informativa riguardano funzioni di sicurezza diverse. «VS PSV sbocco | m» vale invece 7,5 m in una tavola ATEX e 5 m in un'altra: sono due valvole diverse (VS-01 e VS-04), ma la segnalazione ha fatto guardare lo sbocco di VS-04 e ha fatto emergere un <b>problema reale</b>: con lo sbocco a 5 m la zona ATEX (8,5 m) arrivava a un'UTA, a un quadro e alle strade, e lo sbocco è stato alzato a 10,5 m. Anche quando i valori diversi sono «giustificati», la segnalazione va quindi letta nel merito. Un errore di trascrizione si riconosce perché la frase parla dello <b>stesso oggetto</b> (stesso locale, stessa macchina, stessa voce di computo) con due numeri diversi: allora va corretto il documento meno aggiornato.</p>
+<p><b>🤖 Commenta con IA</b> manda all'IA le sole segnalazioni con le frasi di contesto e chiede quali sono incongruenze vere, quali falsi allarmi e quale documento correggere.</p>
+<h4 id="it-2-cartigli-registro-elaborati-e-quote">2. Cartigli, registro elaborati e quote</h4>
+<p><b>▶ Controlla cartigli e registro</b>:</p>
+<ul><li>
+per i PDF e DXF che hanno sigla o revisione nel nome controlla che <b>sigla</b> (o codice del documento), <b>revisione</b> e <b>scala</b> compaiano nel testo del cartiglio;
+</li><li>
+confronta il <b>registro elaborati</b> (un Excel con «registro», «MDR» o «elenco elaborati» nel nome) con la cartella: documenti solo nel registro, file non registrati, revisioni diverse;
+</li><li>
+segnala le <b>tavole DXF senza quote</b> (né entità DIMENSION né elementi su layer «quote»/«dim»).
+</li></ul>
+<h4 id="it-3-revisore-del-singolo-elaborato">3. Revisore del singolo elaborato</h4>
+<p>Si sceglie un documento dal menu (o si preme <b>🔎 Revisiona</b> sul file aperto) e <b>Revisiona</b> prepara il testo completo con i numeri di pagina. L'IA segnala refusi, numeri incoerenti nello stesso documento, unità di misura, norme citate superate e capitoli mancanti per quel tipo di elaborato (relazione di calcolo, specifica, capitolato…), sempre con la pagina.</p>
+<h4 id="it-4-check-list">4. Check-list</h4>
+<p>Si sceglie una check-list (ALL.03 del bando, CAM, DNSH, prescrizioni VVF, requisiti del committente…) in Excel, Word, PDF o testo, <b>dalla cartella</b> o <b>Dal computer…</b>: una voce per riga. <b>▶ Cerca le voci nei documenti</b> trova per ogni voce le pagine che probabilmente la soddisfano (file, pagina, affinità %); <b>🤖 Giudica con IA</b> chiede per ogni voce: soddisfatta, parziale o non trovata, citando la pagina. Il risultato in Excel è la base per una <b>matrice di conformità</b> da consegnare.</p>
+<h4 id="it-5-relazioni-e-computo-contro-il-modello-ifc">5. Relazioni e computo contro il modello IFC</h4>
+<p>Si avvia dal viewer IFC: aperto il modello (o il federato), nella sezione «Quantità del modello» si preme <b>Σ Quantità</b>. PVM conta gli elementi visibili e somma le lunghezze di canali, tubi, cavi e passerelle per disciplina e classe; <b>🤖 Confronta con relazioni e computo</b> cerca nei documenti i brani e le voci di computo che ne parlano e chiede all'IA dove le quantità non tornano.</p>
+<h4 id="it-6-domande-al-progetto-con-file-e-pagina">6. Domande al progetto con file e pagina</h4>
+<p><b>🤖 Chiedi al progetto</b> (anche dal pulsante <b>🤖 Chiedi</b> in alto) cerca nei documenti le pagine più pertinenti alla domanda e le manda all'IA con file e numero di pagina, così la risposta li cita e si può controllare subito.</p>
+<p>I risultati vanno sempre verificati sui documenti.</p>
+<h3 id="it-come-ottenere-una-chiave-claude-api">Come ottenere una chiave Claude API</h3>
+<ol><li>
+Vai su <b>console.anthropic.com</b> e accedi (o crea un account).
+</li><li>
+In <b>Billing</b> acquista crediti prepagati (per esempio 5 $). Si può attivare la ricarica automatica.
+</li><li>
+In <b>API Keys</b> crea una chiave e incollala in <b>⚙ Chiave API…</b>.
+</li></ol>
+<p>Cose da sapere:</p>
+<ul><li>
+I crediti si consumano a ogni uso: non è un pagamento unico.
+</li><li>
+La stessa chiave vale in più programmi, che consumano gli stessi crediti.
+</li><li>
+La chiave è separata dall'abbonamento claude.ai.
+</li><li>
+Resta solo sul tuo dispositivo: non è nel programma né su GitHub. Chi scarica Project Viewer usa la propria chiave.
+</li></ul>
+<h2 id="it-7-organizer-finestre-unione-pdf-automazione">7. Organizer: finestre, unione PDF, automazione</h2>
+<p>Queste funzioni e i formati nuovi della 2.2 (XPWE, archivi, modelli 3D, GIS, TIFF/HEIC) sono nella versione PC; l'app web per iPad e Android li riceverà in seguito.</p>
+<h3 id="it-finestre">Finestre</h3>
+<ul><li>
+<b>⧉ Stacca</b> porta la vista in una finestra separata (anche sul secondo monitor); <b>⇦ Riattacca</b> la rimette al suo posto. <b>☐ Massimizza</b> nasconde barre ed elenco, <b>⛶ Schermo intero</b> usa tutto lo schermo.
+</li><li>
+Disposizioni dei file aperti: <b>▣ Uno</b>, <b>▥ Affiancati</b>, <b>◧ Principale</b> (uno grande e gli altri in miniatura), finestre libere. <b>⤢</b> o doppio clic sulla barra di un riquadro lo ingrandisce e torna indietro.
+</li></ul>
+<h3 id="it-unione-pdf-e-copertine">📑 Unione PDF e copertine</h3>
+<ul><li>
+<b>📑 Unione PDF</b> unisce PDF e documenti (Word, Excel con Office) presi dalle schede aperte o da una cartella, nell'ordine voluto, con un <b>indice</b> iniziale.
+</li><li>
+La <b>testata</b> si compila da sola dal nome di ogni file (codice, titolo, revisione <code>revNN</code>, data) e dai dati di progetto scritti una volta (progetto, committente, progettista, fase…): <b>frontespizio</b>, <b>intestazione su ogni pagina</b> o entrambi.
+</li><li>
+<b>🖼 Modelli…</b> apre l'editor delle <b>copertine</b>: formato A4 o A3 verticale/orizzontale, colore, logo, campi da mostrare e loro ordine, anteprima. I modelli restano salvati.
+</li><li>
+Il PDF unito va in <i>Download\Project Viewer</i>; si può anche stampare.
+</li></ul>
+<h3 id="it-aggiorna-da-solo">● Aggiorna da solo</h3>
+<p>Quando è acceso, un file aperto che viene riscritto (per esempio dai risultati di un calcolo) si ricarica da solo e la sua scheda lampeggia. Per i modelli pesanti (IFC, 3D, GIS, CAD) compare invece una barra gialla <b>⟳ Aggiorna la vista</b>.</p>
+<h3 id="it-automazione">⚙▶ Automazione</h3>
+<p>Lavori ripetuti senza aprire finestre:</p>
+<ul><li>
+<b>quali file</b>: una cartella (con sottocartelle, tipi, nome con jolly, solo ultime versioni, solo i cambiati) oppure un elenco <b>⏺ Registrato</b> aprendo i file nell'ordine voluto;
+</li><li>
+<b>cosa fare</b>: stampa o plottaggio sulla stampante scelta, conversione in PDF, unione PDF con copertina, ZIP, elenco documenti in Excel, DXF → DWG, PDF → DXF/DWG;
+</li><li>
+<b>quando</b>: a mano, a un'ora in certi giorni, ogni N minuti o quando i file cambiano (solo con il programma aperto).
+ I risultati vanno in <i>Download\Project Viewer</i>.
+</li></ul>
+<h3 id="it-dxf-dwg">⇄ DXF ↔ DWG</h3>
+<p>Sui DXF il pulsante <b>⇄ Salva come DWG…</b> crea il DWG (versione 2000–2018) con <b>ODA File Converter</b> (gratuito, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD o un altro CAD indicato. Si lavora su una copia; il DWG va in <i>Download\Project Viewer\DWG</i>. Se ODA è installato, i DWG si leggono anche con ODA (più fedele); <b>⇄ Leggi con LibreDWG / ODA</b> cambia lettore.</p>
+<h3 id="it-pdf-dxf-dwg">⇄ PDF → DXF / DWG</h3>
+<p>Sui PDF il pulsante <b>⇄ PDF → DXF/DWG…</b> trasforma una tavola PDF <b>vettoriale</b> (esportata da un CAD o da un programma di calcolo) in DXF e, se si spunta, anche in DWG:</p>
+<ul><li>
+si leggono linee, polilinee, curve (approssimate con segmenti), rettangoli e testi; ogni colore del PDF diventa un layer <code>PDF_RRGGBB</code> con il colore AutoCAD più vicino, i testi vanno sul layer <code>PDF_TESTI</code> (stile Arial, con altezza e larghezza come nel PDF), il bordo del foglio su <code>PDF_FOGLIO</code>;
+</li><li>
+<b>unità</b>: millimetri sulla carta (1 mm del foglio = 1 unità) oppure metri reali alla scala del disegno 1:N; le pagine scelte (es. <code>1, 3-5</code>) vanno affiancate nello stesso DXF o in un file per pagina; le campiture piene diventano contorni (si possono escludere);
+</li><li>
+il DXF (R12, letto da tutti i CAD) va in <i>Download\Project Viewer\DXF</i>; il DWG si crea con il programma e la versione scelti in <b>⇄ Salva come DWG</b> (ODA File Converter, AutoCAD, nanoCAD…) e va in <i>Download\Project Viewer\DWG</i>. Il PDF non cambia;
+</li><li>
+limiti: una <b>scansione</b> (PDF fatto di immagini) non ha vettori e non si converte; le quote diventano linee e testi, non quote associative; i retini perdono il tratteggio; i testi trasformati in curve dal programma che ha fatto il PDF restano linee.
+ La stessa conversione è disponibile come azione dell'<b>Automazione</b> («Converti i PDF vettoriali in DXF»).
+</li></ul>
+<h2 id="it-8-pvm-come-strumento-di-controllo-del-progetto">8. PVM come strumento di controllo del progetto</h2>
+<p>PVM non serve solo a guardare i file: si comporta come un <b>modulo di controllo della catena di progettazione</b>. Nella progettazione parametrica (FEE, <i>Front End Engineering</i>: dati di progetto → routine di calcolo → elaborati e modello IFC) ogni catena di calcolo termina scrivendo relazioni, tavole, computo e IFC nella cartella del progetto; PVM legge quella cartella <b>senza modificarla</b> e verifica che i risultati siano coerenti fra loro. È quindi lo strumento dell'<b>autocontrollo del progettista</b>, prima della verifica esterna della progettazione.</p>
+<h3 id="it-cosa-controlla-e-con-quale-funzione">Cosa controlla e con quale funzione</h3>
+<table><thead><tr><th>Livello di controllo</th><th>Domanda</th><th>Funzione di PVM</th></tr></thead><tbody><tr><td>Completezza</td><td>Ci sono tutti gli elaborati promessi, nell'ultima revisione?</td><td>Elenco con <i>Solo ultime versioni</i>, <b>Σ Riassunto</b>, registro elaborati (Esame 2), <b>check-list</b> ALL.03/CAM/DNSH (Esame 4)</td></tr><tr><td>Forma</td><td>Codice, revisione, scala e quote sono presenti e giusti?</td><td>Cartigli, registro e quote (Esame 2)</td></tr><tr><td>Contenuto del singolo elaborato</td><td>Refusi, numeri incoerenti, norme superate, capitoli mancanti?</td><td>Revisore (Esame 3), <b>🤖 Analizza</b></td></tr><tr><td>Congruenza fra elaborati</td><td>Lo stesso dato ha lo stesso valore in relazioni, tavole, fogli e computo? Si citano revisioni superate?</td><td>Congruenza (Esame 1), <b>≠ Confronta</b> fra revisioni</td></tr><tr><td>Modello IFC</td><td>Il modello è completo e senza collisioni? Rispetta spazi di manutenzione e vie d'esodo? Lo schema è quello concordato?</td><td><b>⚠ Controlla interferenze</b> con BCF, <b>✔ Controlla modello</b>, schema IFC nell'elenco Modelli, federato al volo</td></tr><tr><td>Modello contro documenti</td><td>Quantità del modello e computo/relazioni coincidono?</td><td><b>Σ Quantità</b> + confronto con relazioni e computo (Esame 5)</td></tr><tr><td>Aggiornamento</td><td>Dopo un ricalcolo, i file rigenerati sono quelli che sto guardando?</td><td><b>● Aggiorna da solo</b>, confronto di cartelle (revisione precedente contro attuale)</td></tr><tr><td>Domande puntuali</td><td>Dove si dice che…? Con quale valore?</td><td><b>🤖 Chiedi</b> con file e pagina (Esame 6)</td></tr></tbody></table>
+<h3 id="it-come-si-inserisce-nel-ciclo-di-lavoro">Come si inserisce nel ciclo di lavoro</h3>
+<ol><li>
+Una catena di calcolo (o una modifica) produce o riemette elaborati e IFC (disciplina e federato).
+</li><li>
+In PVM si apre il capitolo interessato con ◎ e si lancia <b>🔎 Esame</b>; sull'IFC <b>⚠ Interferenze</b>, <b>✔ Controlla modello</b> e <b>Σ Quantità</b>.
+</li><li>
+Le segnalazioni si scaricano in Excel/BCF/PDF e diventano il <b>registro dei controlli</b> della fase (anomalia, documento e pagina, esito, azione).
+</li><li>
+Si correggono <b>i dati o le routine</b>, non il singolo file a mano, e si rilancia la catena; il controllo si ripete finché le segnalazioni aperte sono solo falsi allarmi motivati.
+</li><li>
+A fine fase il registro dei controlli e i file Excel/BCF documentano l'autocontrollo, da allegare alla relazione metodologica e da mettere a disposizione del verificatore.
+</li></ol>
+<p>PVM non firma né approva: i controlli automatici e i commenti dell'IA indicano <b>dove guardare</b>; la valutazione e la responsabilità restano del progettista. I valori numerici del progetto vengono solo dalle routine di calcolo, mai dall'IA.</p>
+<h2 id="it-9-configurazione">9. ⚙ Configurazione</h2>
+<p>Raccoglie tutte le opzioni. Si salvano solo su questo dispositivo.</p>
+<ul><li>
+<b>Aspetto</b>: lingua; dimensione dei caratteri di elenco e menu.
+</li><li>
+<b>File da mostrare</b>:
+<ul><li>
+tipi di file visibili;
+</li><li>
+solo ultime versioni;
+</li><li>
+criterio della data per i file senza revisione;
+</li><li>
+rilettura automatica.
+</li></ul>
+</li><li>
+<b>Disposizione</b>: elenco visibile all'avvio; file aperti (uno, affiancati, finestre).
+</li><li>
+<b>Modelli IFC</b>: pannelli fissi, a scomparsa o flottanti; rendering realistico all'apertura; <b>Schema IFC dei file creati</b> (vale per gli IFC che PVM scrive, per esempio con <i>⇩ Crea IFC</i> dai DXF 3D):
+<ul><li>
+<b>IFC2x3</b>: per programmi meno recenti o capitolati che lo richiedono (superfici come IfcFaceBasedSurfaceModel, canali e tubi come IfcFlowSegment);
+</li><li>
+<b>IFC4</b> (predefinito, consigliato);
+</li><li>
+<b>IFC4.3 ADD2</b>: infrastrutture e programmi recenti.
+ La lettura riconosce da sola tutti e tre gli schemi, qualunque sia la scelta.
+</li></ul>
+</li><li>
+<b>Intelligenza artificiale</b>: chiave API e modello (Opus 5.5 consigliato, Sonnet 5.5 o Haiku 5.5 più economici).
+</li></ul>
+<p><b>Salva e applica</b> ricarica la finestra. <b>Ripristina predefiniti</b> torna alle impostazioni iniziali; lingua e chiave API restano.</p>
+<h2 id="it-10-tasti-rapidi">10. Tasti rapidi</h2>
+<table><thead><tr><th>Tasto</th><th>Azione</th></tr></thead><tbody><tr><td>F1</td><td>questo manuale</td></tr><tr><td>F5</td><td>rileggi l'elenco dei file</td></tr><tr><td>Maiusc+F5</td><td>ricarica dal disco il file aperto</td></tr><tr><td>Ctrl+F5</td><td>chiudi tutte le viste e rileggi l'elenco</td></tr><tr><td>Ctrl+P</td><td>anteprima di stampa</td></tr><tr><td>Ctrl+Maiusc+P</td><td>stampa con Windows o Mac</td></tr><tr><td>T (IFC)</td><td>mostra o nasconde il terreno</td></tr><tr><td>W A S D, Q E, Maiusc, Esc (IFC)</td><td>Cammina e Vola</td></tr><tr><td>C (IFC, Cammina)</td><td>collisioni sì/no</td></tr><tr><td>Z / Maiusc+Z (IFC)</td><td>Inquadra / Zoom totale</td></tr><tr><td>F (IFC)</td><td>inquadra l'elemento selezionato</td></tr><tr><td>Maiusc + sinistro, destro, centrale</td><td>sposta la vista (pan)</td></tr><tr><td>X (IFC)</td><td>apre/chiude la Sezione</td></tr><tr><td>Ctrl+Maiusc+S / M / F</td><td>stacca la vista / massimizza / schermo intero</td></tr></tbody></table>
+<h2 id="it-11-riservatezza-e-sicurezza">11. Riservatezza e sicurezza</h2>
+<ul><li>
+Il programma <b>legge</b> i file e non li modifica mai (🔒 sola lettura). Le conversioni (DOC, PPT…) avvengono su copie temporanee; «Apri con programma…» apre per default una copia in sola lettura.
+</li><li>
+Su PC il server interno risponde solo a questo computer (127.0.0.1).
+</li><li>
+Nessun dato esce dal dispositivo, salvo quando lo chiedi tu:
+<ul><li>
+con <b>Copia e apri l'AI scelta</b> il testo lo incolli tu;
+</li><li>
+con la chiave API il testo preparato va ad Anthropic.
+</li></ul>
+</li></ul>
+<h2 id="it-12-aggiornare-questo-manuale">12. Aggiornare questo manuale</h2>
+<p>Il manuale è scritto in <code>manual/MANUALE.it.md</code> e <code>manual/MANUAL.en.md</code>. A ogni nuova versione del programma:</p>
+<ol><li>
+aggiorna il manuale;
+</li><li>
+esegui <code>python tools/build_manual.py</code>, che rigenera la pagina <code>aiuto.html</code> della versione PC e dell'app web.
+</li></ol>
+</section>
+<section data-l="en">
+<h1 id="en-project-viewer-organizer-user-manual">Project Viewer &amp; Organizer: user manual</h1>
+<nav><ol><li><a href="#en-1-starting-and-choosing-the-project">Starting and choosing the project</a></li><li><a href="#en-2-file-list">File list</a></li><li><a href="#en-3-viewing-files">Viewing files</a></li><li><a href="#en-4-ifc-models">IFC models</a></li><li><a href="#en-5-comparing-files-and-folders">Comparing files and folders</a></li><li><a href="#en-6-project-summary">Project summary</a></li><li><a href="#en-7-organizer-windows-pdf-merge-automation">Organizer: windows, PDF merge, automation</a></li><li><a href="#en-8-pvm-as-a-design-control-tool">PVM as a design control tool</a></li><li><a href="#en-9-settings">⚙ Settings</a></li><li><a href="#en-10-keyboard-shortcuts">Keyboard shortcuts</a></li><li><a href="#en-11-privacy-and-security">Privacy and security</a></li><li><a href="#en-12-updating-this-manual">Updating this manual</a></li></ol></nav>
+<p>Manual version: <b>2.3.0</b>, 15/12/2026. Open it with the <b>?</b> button at the top right or with <b>F1</b>.</p>
+<p><b>PVM</b> is the short name of <b>Project Viewer &amp; Organizer</b>: it appears in the logo, in the window title ("PVM · project name") and in the footer with the version. This manual uses "PVM" and "Project Viewer" interchangeably.</p>
+<p>Project Viewer shows the contents of a project folder (drawings, IFC models, reports, spreadsheets, images) <b>without changing anything</b>. It works offline. There are two versions:</p>
+<ul><li>
+<b>PC (Windows and Mac)</b>: reads a folder on the computer directly.
+</li><li>
+<b>Web app (iPad, Android, any browser)</b>: opens a folder or ZIP chosen on the device.
+</li></ul>
+<h2 id="en-1-starting-and-choosing-the-project">1. Starting and choosing the project</h2>
+<ol><li>
+Start <b>Project Viewer</b>: <code>Project Viewer.exe</code> on Windows, <code>Project Viewer.command</code> on Mac.
+ The first time Windows may show <b>"Windows protected your PC"</b> (SmartScreen), because the program is not digitally signed: click <b>More info → Run anyway</b> (only once). To avoid it, right-click the downloaded ZIP → Properties → <b>Unblock</b> before unzipping. On the Mac, the first time: right-click → Open.
+</li><li>
+Choose the project folder with the built-in browser. <b>⌂ Home</b> lists Dropbox, Desktop, Documents and the drives; <b>↑ Up</b> goes one level up. You can also paste a path.
+</li><li>
+To switch project use <b>📂 Open another project…</b>.
+</li></ol>
+<p>Closing the window ends the program.</p>
+<h3 id="en-phone-and-tablet-web-app">Phone and tablet (web app)</h3>
+<p>On iPhone, iPad and Android the web app opens with a large-button interface.</p>
+<ol><li>
+<b>Install the app</b> before adding projects. iPhone and iPad: in Safari, Share, then <b>Add to Home Screen</b>. Android: in Chrome, ⋮, then <b>Install app</b>. If the app is not installed, Safari may delete projects after some days of not using them.
+</li><li>
+<b>Add project</b>: from a ZIP, from a folder (where the system allows it) or from single files. The project stays on the device and opens offline too. With <b>⋮</b> on its card you can rename it or remove it from the device. If you add it again with the same name, you can update it.
+</li><li>
+At the bottom: <b>Model</b>, <b>Drawings</b> (DWG, DXF and PDF with "drawing", "plan", "section"… in the name) and <b>Files</b> (the full list, with search, chapters and filters). Tap the section you are in again to go back to its list.
+</li><li>
+In the model: one finger rotates, two fingers pan and zoom. The buttons on the right fit everything, open floors and disciplines, cut the model, walk inside it and measure between two points. <b>⋯</b> has all the other commands.
+</li><li>
+<b>Tap an element</b> to see its name, main data and, with <b>All data</b>, all its properties. The magnifier finds an element by name, type, discipline or GlobalId.
+</li><li>
+On a tablet, <b>Side by side</b> shows the open files together, for example a drawing and the model.
+</li></ol>
+<p>From the <b>⋮</b> menu you can switch to the <b>Full interface, as on a computer</b>, and from there go back with <b>📱 Large-button interface</b>.</p>
+<h2 id="en-2-file-list">2. File list</h2>
+<ul><li>
+<b>Search</b>: type part of a name or path. Wildcards <code>*</code> (any text) and <code>?</code> (one character) work.
+</li><li>
+<b>Chapter</b>: shows one folder only (with its subfolders). You can also press <b>◎</b> next to a folder. <b>↑ Up</b> and <b>Whole project</b> go back.
+</li><li>
+<b>Type filters</b>: written in full (CAD drawings, IFC models, Word, Excel and sheets, Images, Bills of quantities, GIS maps, 3D models, Texts, Archives, Other) with the extensions found below them; hover to see the full list. Each file appears <b>only once</b>: if 12 files or fewer match and they are in two or more folders, they are listed directly at the top (with the folder name) and the tree is not repeated; if they are all in one folder, only the tree is shown, opened on that folder.
+</li><li>
+<b>Tooltips</b>: rest the mouse on a button to see what it does.
+</li><li>
+<b>Latest versions only</b>: hides superseded revisions.
+<ul><li>
+If the name contains <code>revNN</code>, <code>VersNN</code>, <code>_vN</code> or a revision letter, the highest revision wins.
+</li><li>
+If the name has no revision, files with the same name are compared, ignoring dates, copies and words such as <i>old</i>, <i>final</i>, <i>draft</i>, <i>(1)</i>, <i>- Copy</i>. The one with the <b>most recent modification date</b> wins. The date is shown next to the name (★ = most recent).
+</li></ul>
+</li><li>
+<b>⟳ Reload files</b> (F5) refreshes the list. It also refreshes by itself every 30 s.
+</li><li>
+<b>⟳ Reload</b> (above the view, <code>Shift+F5</code>) reads the open file again from disk, e.g. after a calculation has rewritten it.
+</li><li>
+<b>⟲ Close all and reload</b> (at the top, <code>Ctrl+F5</code>) closes all open views (detached windows too), clears the program's memory and re-reads the file list. Files are not reopened automatically: those reopened from the list are read again from disk, so you are sure to see the latest saved versions. With <b>● Auto refresh</b> on (chapter 7) open files update without pressing anything.
+</li><li>
+<b>☰ List</b> hides or shows the list, to widen the view.
+</li></ul>
+<h2 id="en-3-viewing-files">3. Viewing files</h2>
+<p>Click a file and it opens in a tab. Main formats:</p>
+<table><thead><tr><th>Type</th><th>How it is shown</th></tr></thead><tbody><tr><td>PDF</td><td>browser viewer (zoom, search, print)</td></tr><tr><td>DWG, DXF</td><td>vector drawing with layers, zoom and measuring</td></tr><tr><td>3D DXF</td><td>orange <b>DXF 3D</b> badge (name containing «3D»): opens in axonometry with 3D orbit (left rotates, right/middle/Shift pans), views <i>File view</i> (the one saved in the DXF), <i>Plan</i>, <i>Iso SW/SE/NE/NW</i>, <i>Front</i>, <i>Side</i>, axonometric or perspective, layers, texts. Every DXF also has the <b>🧊 3D view</b> button, which says «3D drawing» when it finds Z values; <i>2D view</i> goes back to the plan. <b>⤢ Zoom all</b> (or double click) and <b>⬚ Zoom window</b> frame only the layers that are on. <b>⇩ Create IFC</b> writes a new IFC file, in the schema chosen in ⚙ Settings → IFC models (IFC2x3, IFC4 or IFC4.3; IFC4 by default), <code>&lt;name&gt;_da_DXF.ifc</code>, to Downloads; the DXF is not touched. It has one element per entity or block, grouped by layer, with the class guessed from the layer name. Faces become triangulated surfaces; 3D lines become 3 cm graphic pipes, which is not the real diameter. Only the geometry is exported, not BIM data. 3D surfaces are read when they are 3DFACE or POLYFACE (polyface meshes); MESH entities are not drawn ("No drawable geometry"): scripts that write 3D DXF should use POLYFACE.</td></tr><tr><td>IFC</td><td>3D model (see chapter 4)</td></tr><tr><td>DOCX</td><td>paged preview; DOC, RTF, PPT need Office installed (converted to PDF on a temporary copy)</td></tr><tr><td>XLSX, XLS, CSV</td><td>sheets with formulas recalculated</td></tr><tr><td>Images, text, video</td><td>browser viewers</td></tr><tr><td>P7M</td><td>extracts and shows the signed document</td></tr><tr><td>XPWE bills of quantities (PriMus)</td><td><b>📄 Document</b> view like the A4 printout (carried-forward totals, summary, prices in words) or <b>▦ Table</b>; Summary, Bill, Price list, Analyses, General data tabs; search; <b>⇩ Excel</b></td></tr><tr><td>ZIP, RAR, 7Z, TAR archives</td><td>browse the content without extracting; open any file inside. <b>🗜</b> below the list compresses one or more folders to ZIP or 7Z (RAR if WinRAR is installed) into the Downloads folder</td></tr><tr><td>Images (also TIFF, HEIC)</td><td>mouse-wheel zoom, rotation, EXIF data and GPS position, ← → for the other images of the folder; a georeferenced TIFF also opens as a map</td></tr><tr><td>3D models and point clouds</td><td>STL, OBJ, glTF/GLB, PLY, 3MF, STEP, IGES; LAS, LAZ, XYZ, E57: orbit, views, section, measurements</td></tr><tr><td>GIS maps</td><td>shapefile (with DBF and PRJ), GeoJSON, KML/KMZ, GPX, GeoTIFF; <b>＋ Add layer</b> with the other GIS files of the folder</td></tr><tr><td>Text and calculation results</td><td>also .idf, .err, .out, .dat, .inp…: EnergyPlus objects in bold, Warnings in yellow, Severe/Fatal in red</td></tr></tbody></table>
+<p>Above the view you find <b>Print preview</b>, <b>Print with Windows…</b> (printer or plotter, paper size, copies), <b>Show in folder</b> and <b>Open with program…</b>.</p>
+<h3 id="en-read-only-and-open-with-program">🔒 Read-only and "Open with program…"</h3>
+<p>Project Viewer <b>views and prints, it never changes</b> the project files (the "🔒 Read-only" label at the top). Editing is only done by explicit choice, <b>outside the viewer</b>:</p>
+<ol><li>
+<b>Open with program…</b> opens a window warning that you are leaving the viewer;
+</li><li>
+choose the program: the one set in ⚙ Settings for that file type, the system <b>default</b>, or <b>pick one now from the list of installed programs</b> (e.g. FreeCAD for IFC files), with a search box and the programs <i>recommended</i> for that file type at the top; if a program is not listed, <i>"Not listed: find the .exe file…"</i>. The Windows "Open with" window is also available; on the Mac the list of applications. The <i>Remember the chosen program</i> tick sets it for that file type (change it in ⚙ Settings, which uses the same list). If the file type has no default program, picking one now is offered automatically;
+</li><li>
+by default a <b>temporary read-only copy</b> is opened (in <code>%LOCALAPPDATA%\ProjectViewer\aperti</code>, removed after 7 days): the project file stays untouched;
+</li><li>
+only by ticking <b>"Allow changes to the original file"</b> (with confirmation) is the real file opened, and saving changes it.
+</li></ol>
+<p>In ⚙ Settings → <i>Open with program</i> you can assign a program to each extension (e.g. <code>dwg</code> → nanoCAD, <code>ifc</code> → a BIM viewer).</p>
+<h2 id="en-4-ifc-models">4. IFC models</h2>
+<ul><li>
+<b>Orbit</b>: left button rotates, right button pans, wheel zooms.
+</li><li>
+<b>Framing</b> (only visible disciplines and elements count):
+<ul><li>
+<b>⛶ Fit</b> (<code>Z</code>): the building, that is the main part, without isolated far-away elements (e.g. a connection hundreds of metres long);
+</li><li>
+<b>⊞ All</b> (<code>Shift+Z</code>): everything visible;
+</li><li>
+<b>◎ Selection</b>: the selected or isolated elements;
+</li><li>
+<b>⬚ Window</b>: drag a rectangle over the part to enlarge.
+ Grid and ground adapt to the visible area: switching off a far-away discipline (e.g. the power connection) brings the building back to full scale.
+</li></ul>
+</li><li>
+<b>Walk</b> (on foot): eyes 1.6 m above the floor, gravity (you go up and down with the slabs); walls and services stop you at 30 cm, <b>doors can be walked through</b>. The <code>C</code> key turns collisions off and on to pass a wall.
+</li><li>
+<b>Fly</b> (free flight): no gravity and no collisions, you pass through walls and slabs and rise above the building with <code>E</code>/<code>Q</code> or <code>PgUp</code>/<code>PgDn</code>.
+</li><li>
+Walk and Fly controls: <code>W A S D</code> or arrows, mouse to look (click the view for mouse-look, or drag), <code>Shift</code> faster, <code>Esc</code> to exit.
+</li><li>
+<b>Start</b> (Navigation panel): <i>from the current view</i> (Fly starts where you are, even outside; Walk drops onto the floor of the room at the centre of the screen), <i>from the centre of the building</i>, from a room chosen in <b>Viewpoints</b>, or with <b>📍 Enter with a click on the floor</b>.
+</li><li>
+<b>Measure</b>: two clicks on the model.
+</li><li>
+<b>✦ Realistic</b>: materials (plaster, concrete, glass, steel, copper, galvanised sheet…) and sunlight with shadows and reflections. Press it again to go back to <b>discipline colours</b>.
+</li><li>
+<b>✂ Section</b>:
+<ul><li>
+<b>Horizontal (z level)</b> or <b>Vertical (x or y)</b>: move the plane with the slider. <b>Invert</b> changes the cut side.
+</li><li>
+<b>Section box</b>: six sliders (x, y, min/max level) isolate part of the building.
+</li><li>
+<b>Cut fill</b>: colours the cut parts as in a CAD section.
+</li></ul>
+</li><li>
+<b>Storeys</b>: <i>Solo</i> shows one storey, <i>Plan</i> cuts at +1.20 m, plus an exploded view. The <b>Explode</b> menu chooses how the model is separated: <i>by storey</i> (storeys rise one above the other), <i>by room</i> (rooms and their contents move away from the centre and appear as coloured volumes) or <i>by discipline</i> (architecture, HVAC, electrical… stacked); the slider sets the distance.
+</li><li>
+<b>✂ Section</b> (<code>X</code> key, orange button; also works in Walk and Fly) is a switch: pressed again, or with <i>✕ Remove section</i>, the model is whole again. Buttons: <i>⬓ Horizontal</i>, <i>◧ Vertical x</i> (east-west), <i>◨ Vertical y</i> (north-south), <i>▣ Box</i>, or <b>On a surface</b>: click a wall, slab or element and the plane becomes parallel to that face; the slider moves it through the model, <i>Invert</i> keeps the other part.
+</li><li>
+<b>Quality</b> (in the toolbar and in ⚙ Settings): <i>Basic</i> = fast drawing; <i>High</i> = contact shading in edges and corners, thin edges, anti-aliasing, crisp shadows around the walker; <i>Maximum</i> = as High at full resolution (dedicated graphics card).
+</li><li>
+<b>Moving the view</b> (pan): right or middle button, or <b>Shift + left</b>, or the <b>✥ Pan</b> button then left. On tablets: two fingers. In DWG/DXF drawings any button pans.
+</li><li>
+<b>Side panels</b> (☰ Models, ☰ Properties). The mode is chosen in ⚙ Settings:
+<ul><li>
+<b>fixed</b>: closed with ☰;
+</li><li>
+<b>auto-hide</b>: only a thin edge stays visible, and the panel opens when the mouse passes over it (☰ pins it open);
+</li><li>
+<b>floating</b>: windows you move with the green bar and resize from the corner.
+</li></ul>
+</li><li>
+<b>IFC schema</b>: PVM reads IFC2x3, IFC4 and IFC4.3 by itself. In the <i>IFC models</i> list the schema is shown next to the name of each open file (e.g. "· IFC4"; hover for the full name), and also in the opening message. It shows at once whether a model comes from a program exporting a schema other than the one agreed in the BIM specification.
+</li><li>
+<b>On-the-fly federated model</b>: in the <i>Project IFC models</i> list tick the files to overlay (e.g. architecture + HVAC) and press <b>⧉ Federate selected</b>; clicking a name adds it to the models already open. Below the list each open file can be <b>Hidden</b> or <b>Shown</b>. The files are not changed.
+</li><li>
+<b>⚠ Check clashes</b>: first compares the extents of the visible elements, then really checks their triangles. Only elements that penetrate each other or sit inside each other are reported, with the chosen minimum overlap (2-25 cm). The <i>also within the same discipline</i> tick also checks, for example, H2 pipes against H2 pipes.
+<ul><li>
+<b>Rules…</b>: pairs of elements that touch by construction (column×slab, wall×slab, beam×column, door×wall…). They can be switched off, added or restored. Clashes of these pairs <b>do not disappear</b>: they stay in the list <b>in grey</b> as <i>false positives</i>. The <b>Show false positives</b> tick shows or hides them.
+</li><li>
+List: grouped by discipline pair, then by type pair (e.g. <i>ARC × H2 → Slab × Pipe: 64</i>). Each row has a <b>status</b>: <i>Open</i>, <i>Accepted</i> or <i>False positive</i>. The status is saved on this PC. Clicking a row isolates the two elements: the larger one turns transparent, the smaller one yellow.
+</li><li>
+<b>How to bring clashes back into the modelling software</b>:
+<ul><li>
+<b>⇩ BCF</b> creates a <i>.bcfzip</i> file (BCF 2.1, the buildingSMART standard for exchanging issues between BIM programs). It holds one topic per clash, with title, status, description, camera viewpoint, image and the <b>IFC GUIDs</b> of both elements (A red, B blue). Open it in the modelling software through its BCF tool (in Revit, Archicad, Tekla, BlenderBIM and others, usually a plug-in or a «BCF», «Issues» feature). The software takes you straight to the elements to fix. After fixing, export a new IFC, reopen it here and run the check again.
+</li><li>
+<b>⇩ Excel</b>: list with status, classes, names, GUIDs, files and x, y, z coordinates of each clash centre, for the modeller or for meetings.
+</li><li>
+<b>⎙ PDF report</b>: one card per clash with image and data, to print or save as PDF.
+</li><li>
+Exports follow the categories: <i>real clashes</i>, <i>penetrations</i> (duct, pipe or tray passing right through a wall, slab, beam or footing: opening, sleeve or fire sealing needed), <i>embedded</i> (services fully inside a building element) and <i>false positives</i>. The PDF report has a summary, one picture per real clash and compact tables for the rest; Excel has a Summary sheet and one sheet per category. Files go to the Downloads folder.
+</li></ul>
+</li></ul>
+</li><li>
+<b>🤖 Comment with AI</b> (under the clashes): prepares a text with a summary by category and discipline pair and the list of real clashes and penetrations (names, penetration depth, coordinates). The AI tab opens (see ch. 6): Claude suggests priorities, probable causes, what to change and which discipline should do it, and the list of openings to coordinate.
+</li><li>
+<b>✔ Check model</b> (rules on the visible elements; thresholds can be changed in the panel and must be checked against the project's standards):
+<ul><li>
+<i>Missing data</i>: elements without a name, a type (IfcRelDefinesByType), a material or a storey; repeated GlobalIds.
+</li><li>
+<i>Maintenance clearances</i>: in front of switchboards and transformers (default 1.0 m) and on at least one side of equipment (pumps, AHUs, compressors, tanks…: 0.6 m) the space from 10 cm above the base up to 2 m must be free. Clicking a row isolates the element (yellow) and what is in the way (transparent), and shows the zone to clear in orange.
+</li><li>
+<i>Doors and escape routes</i>: width of doors (0.80 m) and exits (1.20 m; exits recognised by name: "exit", "emergency", "uscita", "esodo"…) and straight-line distance from the farthest point of each room to the nearest exit (45 m). It is an estimate: the real route must be checked.
+</li><li>
+<i>Consistency</i>: elements lying at the level of a storey other than the one they are assigned to; rooms without a name.
+</li><li>
+Exports as for clashes: <b>⇩ BCF</b> (one issue per element), <b>⇩ Excel</b> (summary and one sheet per rule), <b>⎙ PDF report</b>. <b>🤖 Comment with AI</b> asks Claude what to fix first and how, and whether the thresholds look appropriate.
+</li></ul>
+</li><li>
+<b>Multiple selection</b>: click = one element (yellow); <b>Ctrl+click</b> adds or removes; <b>＋ Add</b> does the same without Ctrl (tablets); <b>⬚ Window select</b>: dragging to the right takes the elements fully inside the rectangle, dragging to the left also those it touches (as in CAD), with Ctrl they are added; <b>✕ Deselect</b> or Esc clears everything. With several elements the panel shows the count, overall size, counts by discipline and class and the list (click = properties of that element). <b>Hide</b>, <b>Isolate</b>, <b>Transparent</b>, <b>Zoom selection</b> and the <b>F</b> key apply to the whole group.
+</li><li>
+Selected element: <b>Hide</b>, <b>Isolate</b>, <b>Transparent</b>, <b>Show all</b>. Its IFC properties appear in the right panel.
+</li><li>
+<b>PNG</b> saves an image of the view; <b>Print</b> sends it to the printer.
+</li></ul>
+<h2 id="en-5-comparing-files-and-folders">5. Comparing files and folders</h2>
+<p>At the top, <b>▣ One / ▥ Side by side / ❐ Windows</b> sets how the open files are shown:</p>
+<ul><li>
+<b>One</b>: one tab at a time.
+</li><li>
+<b>Side by side</b>: all open files next to each other, up to 4 columns.
+</li><li>
+<b>Windows</b>: free windows that you move by the title bar and resize from the bottom-right corner.
+</li></ul>
+<p>The file with the green bar is the active one; print and open buttons act on it.</p>
+<p><b>Comparing two folders</b>:</p>
+<ol><li>
+Press <b>⇄</b> on the first folder (folder A).
+</li><li>
+Press <b>⇄</b> on the second folder (folder B).
+</li></ol>
+<p>A table opens with the files matched by path:</p>
+<ul><li>
+<i>Different</i>: same place but different size or date; the newer one is shown in green.
+</li><li>
+<i>Different revision</i>: same document, different revNN.
+</li><li>
+<i>Only in A</i> and <i>Only in B</i>.
+</li><li>
+<i>Same</i>.
+</li></ul>
+<p><b>Side by side</b> opens the two files next to each other.</p>
+<h3 id="en-content-differences-pdf-word-excel">Content differences (PDF, Word, Excel)</h3>
+<p>With a PDF, Word (DOCX), PowerPoint (PPTX), text/CSV or Excel file open, the <b>≠ Compare…</b> button offers the other versions of the same document and the open files of the same type; you can also pick any other file. In the folder comparison, the <b>≠ Differences</b> button does the same for that row.</p>
+<ul><li>
+<i>Text</i> (PDF, Word, PowerPoint, TXT, CSV): two columns, A (older) on the left and B (newer) on the right. Red struck-through = only in A, green = only in B; in changed lines the single words are highlighted. Equal lines are collapsed ("… N equal lines"), <b>▲ Previous / ▼ Next</b> jump between differences, <b>Only differences</b> hides the rest. The text is compared, not the layout: a changed drawing or picture is not reported.
+</li><li>
+<i>Excel</i> (XLSX, XLS, ODS): for each sheet, the list of changed, added or removed cells, with value and formula; sheets found in only one file are reported.
+</li></ul>
+<p><b>🤖 Explain the differences</b> (at the top of the comparison): prepares the list of the changed lines or cells only and asks Claude what changed in substance, what only in form, and what to check in the other documents.</p>
+<p>The comparison runs on your computer or tablet: files are neither sent anywhere nor changed. Very old DOC and XLS files must first be saved in the new format; image-only PDFs (scans) have no text to compare.</p>
+<h2 id="en-6-project-summary">6. Project summary</h2>
+<p><b>Σ Summary</b> covers the whole project, or the chapter chosen with ◎.</p>
+<ul><li>
+<b>Overview (free, computed on the device)</b>:
+<ul><li>
+number of files and folders, and total size;
+</li><li>
+dates, file types and folders;
+</li><li>
+documents with several revisions, and superseded revisions;
+</li><li>
+latest modified files, largest files, possible duplicates.
+</li></ul>
+</li><li>
+<b>Content summary with artificial intelligence</b>, only on request:
+<ol><li>
+<b>① Prepare the text for Claude</b> builds the folder index and short excerpts of reports, Word documents, sheets and PDFs. You can check the text before using it.
+</li><li>
+<b>📋 Copy and open claude.ai</b> (<i>free</i>): paste (Ctrl+V) into the chat and send. It uses your Claude subscription at no extra cost. <b>💾 Save .txt</b> saves the text to a file.
+</li><li>
+<b>⚡ Send with my API key</b> (<i>optional, pay-as-you-go</i>): the program asks for the summary and shows it. The estimated cost appears before sending, usually a few cents.
+</li><li>
+<b>🖥 Local model (Ollama)</b>, PC only: if Ollama is installed, the summary is free and stays on the computer.
+</li></ol>
+</li></ul>
+<h3 id="en-other-artificial-intelligence-features">Other artificial-intelligence features</h3>
+<p>They all open the same <b>AI tab</b>: the text to be sent is visible and editable, and you choose the route (claude.ai free by copy and paste, API key with cost estimate, local Ollama). Nothing leaves the device until you press a send button.</p>
+<ul><li>
+<b>🤖 Analyse</b> (on the open file: PDF, Word, Excel, PowerPoint, text): AI tab for one document with the <b>Type of analysis</b> menu:
+<ul><li>
+<ul><li>
+<b>Summary</b>: purpose, main values, requirements and open points;
+</li><li>
+<b>Grammatical analysis</b>: grammar, syntax, punctuation, typos and technical style, in a table with page, original text and proposed correction;
+</li><li>
+<b>Semantic analysis</b>: logical coherence, ambiguous sentences, terms used inconsistently (with a proposed glossary), unsupported statements, internal contradictions, vague requirements;
+</li><li>
+<b>Exegetical analysis on a topic</b>: type the topic (e.g. «ventilation of hydrogen rooms»); the AI reconstructs what the document says on it, the standards cited, the possible interpretations, the implications and the gaps. For long documents only the pages most relevant to the topic are sent;
+</li><li>
+<b>Technical review</b>: same as <b>🔎 Review</b>.
+</li></ul>
+</li></ul>
+</li></ul>
+<p>The text carries page numbers, so the AI can cite them. A long document is split into <b>parts by pages</b> (menu «Long document, split into parts»): send one part at a time, also in the same claude.ai chat. The usual three ways of sending apply: claude.ai for free, your API key, Ollama.</p>
+<ul><li>
+<b>🤖 Ask</b> (at the top): type a question about the project or the chosen chapter, for example "Which documents mention the seismic class and with which values?". The program prepares the index and excerpts of the documents, putting first those that contain the words of the question; the answer quotes the files it comes from.
+</li><li>
+<b>🤖 Explain the differences</b> (ch. 5) and <b>🤖 Comment with AI</b> for clashes and model check (ch. 4).
+</li></ul>
+<p>AI answers may contain mistakes: always check them against the documents.</p>
+<h3 id="en-document-review">🔎 Document review</h3>
+<p><b>🔎 Review</b> (at the top) opens a tab with six checks on the project or on the chapter chosen with ◎ (the tab title says which, e.g. <i>Review · 02_PROGETTO_ESECUTIVO</i>). Like the other views, the tab can be <b>⧉ Detached</b> to another monitor, <b>☐ Maximized</b> and kept up to date with <b>● Auto refresh</b>.</p>
+<p>Common rules:</p>
+<ul><li>
+the search runs on the device, free, without sending anything; <b>🤖 Comment with AI</b> prepares a text for Claude (claude.ai, API key or local model) only when you ask;
+</li><li>
+for each document <b>only the latest revision</b> is used (also across folders), and the <b>PDF</b> when there is also a Word file;
+</li><li>
+every result links to the <b>file and page</b> (or Excel sheet) where it was found: one click opens the document;
+</li><li>
+every check can be downloaded with <b>⇩ Excel</b>;
+</li><li>
+these are automatic searches: they show where to look, the decision stays with the designer.
+</li></ul>
+<h4 id="en-1-consistency-between-documents">1. Consistency between documents</h4>
+<p><b>▶ Check consistency</b> reads the latest documents in scope (PDF, Word, Excel, PowerPoint, text; the line at the top says how many) and shows four counters:</p>
+<table><thead><tr><th>Counter</th><th>What it counts</th></tr></thead><tbody><tr><td>citations of superseded revisions</td><td>a document cites another one with an old revision (e.g. "R-STR-01 rev01" when the folder holds rev07). Revision-history lines are excluded</td></tr><tr><td>parameters with different values</td><td>classes and parameters that must be unique in the project: importance class, seismic zone, ground category, ag, design life, energy class…</td></tr><tr><td>data with different values</td><td>same label and same unit with different numbers (amounts, powers, flow rates, areas, distances…)</td></tr><tr><td>data read</td><td>how many labelled numeric values were found: it measures how much was checked</td></tr></tbody></table>
+<p>Below the counters:</p>
+<ul><li>
+the <b>informative</b> tables (SIL level, concrete, steel, REI, ATEX zones) list the values found with documents and pages. Different values are normal here, because they refer to different items: they show at a glance, for instance, which functions are SIL 1, 2 or 3 and where this is written;
+</li><li>
+the <b>Same data with different values</b> table gives, for each data item, the values, file, page and the sentence they come from.
+</li></ul>
+<p><i>How to read the results</i> (real example from a detailed design): "jet fire flame | m" is 13.3 m in a HAZOP sheet and 2 m in the HAZOP report. Reading the quoted sentences shows two different scenarios (full-bore rupture Ø 9 mm and small leak): <b>not an error</b>. The different SIL levels in the informative table also refer to different safety functions. "PSV vent outlet | m", instead, is 7.5 m on one ATEX drawing and 5 m on another: two different valves (VS-01 and VS-04), but the finding led to a look at the VS-04 outlet and revealed a <b>real problem</b>: with the outlet at 5 m the ATEX zone (8.5 m) reached an air handling unit, a switchboard and the roads, so the outlet was raised to 10.5 m. Even when different values are "justified", the finding must be read on its merits. A transcription error is recognised because the sentence speaks about the <b>same object</b> (same room, same machine, same cost item) with two different numbers: then the less up-to-date document must be corrected.</p>
+<p><b>🤖 Comment with AI</b> sends only the findings with their context sentences and asks which are real inconsistencies, which are false alarms and which document to correct.</p>
+<h4 id="en-2-title-blocks-document-register-and-dimensions">2. Title blocks, document register and dimensions</h4>
+<p><b>▶ Check title blocks and register</b>:</p>
+<ul><li>
+for PDF and DXF files with a code or revision in the name it checks that the <b>code</b> (or document number), <b>revision</b> and <b>scale</b> appear in the title block text;
+</li><li>
+it compares the <b>document register</b> (an Excel file with "registro", "MDR" or "elenco elaborati" in the name) with the folder: documents only in the register, files not registered, different revisions;
+</li><li>
+it reports <b>DXF drawings without dimensions</b> (no DIMENSION entities and nothing on "quote"/"dim" layers).
+</li></ul>
+<h4 id="en-3-reviewer-of-a-single-document">3. Reviewer of a single document</h4>
+<p>Choose a document from the menu (or press <b>🔎 Review</b> on the open file); <b>Review</b> prepares the full text with page numbers. The AI reports typos, numbers inconsistent within the document, units, superseded standards and chapters missing for that kind of document (calculation report, specification, contract specification…), always with the page.</p>
+<h4 id="en-4-checklist">4. Checklist</h4>
+<p>Choose a checklist (tender annex, green public procurement criteria, DNSH, fire brigade requirements, client requirements…) in Excel, Word, PDF or text, <b>from the folder</b> or <b>From computer…</b>: one item per line. <b>▶ Find the items in the documents</b> shows, for each item, the pages that probably satisfy it (file, page, similarity %); <b>🤖 Judge with AI</b> asks, item by item: satisfied, partial or not found, quoting the page. The Excel result is the basis for a <b>compliance matrix</b> to deliver.</p>
+<h4 id="en-5-reports-and-cost-estimate-against-the-ifc-model">5. Reports and cost estimate against the IFC model</h4>
+<p>Start it from the IFC viewer: with the model (or the federated model) open, press <b>Σ Quantities</b> in the "Model quantities" section. PVM counts the visible elements and adds up the lengths of ducts, pipes, cables and cable trays by discipline and class; <b>🤖 Compare with reports and cost estimate</b> finds the passages and cost items that mention them and asks the AI where the quantities do not match.</p>
+<h4 id="en-6-questions-to-the-project-with-file-and-page">6. Questions to the project with file and page</h4>
+<p><b>🤖 Ask the project</b> (also from the <b>🤖 Ask</b> button at the top) finds the pages most relevant to the question and sends them to the AI with file and page number, so the answer quotes them and can be checked at once.</p>
+<p>Always verify the results on the documents.</p>
+<h3 id="en-getting-a-claude-api-key">Getting a Claude API key</h3>
+<ol><li>
+Go to <b>console.anthropic.com</b> and sign in, or create an account.
+</li><li>
+Under <b>Billing</b> buy prepaid credits, for example $5. You can turn on auto-reload.
+</li><li>
+Under <b>API Keys</b> create a key and paste it into <b>⚙ API key…</b>.
+</li></ol>
+<p>Good to know:</p>
+<ul><li>
+Credits are used up with each request: it is not a one-off payment.
+</li><li>
+The same key works in several programs, which all use the same credits.
+</li><li>
+The key is separate from the claude.ai subscription.
+</li><li>
+It stays only on your device: it is never in the program or on GitHub. Anyone who downloads Project Viewer uses their own key.
+</li></ul>
+<h2 id="en-7-organizer-windows-pdf-merge-automation">7. Organizer: windows, PDF merge, automation</h2>
+<p>These features and the new 2.2 formats (XPWE, archives, 3D models, GIS, TIFF/HEIC) are in the PC version; the web app for iPad and Android will get them later.</p>
+<h3 id="en-windows">Windows</h3>
+<ul><li>
+<b>⧉ Detach</b> moves the view into a separate window (also on a second monitor); <b>⇦ Reattach</b> puts it back. <b>☐ Maximise</b> hides bars and list, <b>⛶ Full screen</b> uses the whole screen.
+</li><li>
+Layouts of the open files: <b>▣ One</b>, <b>▥ Side by side</b>, <b>◧ Main</b> (one large, the others as thumbnails), free windows. <b>⤢</b> or a double click on a pane's bar enlarges it and back.
+</li></ul>
+<h3 id="en-pdf-merge-and-cover-pages">📑 PDF merge and cover pages</h3>
+<ul><li>
+<b>📑 PDF merge</b> joins PDFs and documents (Word, Excel with Office) from the open tabs or from a folder, in the chosen order, with an initial <b>table of contents</b>.
+</li><li>
+The <b>header</b> fills itself in from each file name (code, title, revision <code>revNN</code>, date) and from project data written once (project, client, designer, phase…): <b>cover page</b>, <b>header on every page</b> or both.
+</li><li>
+<b>🖼 Templates…</b> opens the <b>cover page</b> editor: A4 or A3 portrait/landscape, colour, logo, fields to show and their order, preview. Templates are saved.
+</li><li>
+The merged PDF goes to <i>Downloads\Project Viewer</i>; it can also be printed.
+</li></ul>
+<h3 id="en-auto-refresh">● Auto refresh</h3>
+<p>When on, an open file that is rewritten (for example by calculation results) reloads by itself and its tab flashes. For heavy models (IFC, 3D, GIS, CAD) a yellow bar <b>⟳ Refresh the view</b> appears instead.</p>
+<h3 id="en-automation">⚙▶ Automation</h3>
+<p>Repeated jobs without dialogs:</p>
+<ul><li>
+<b>which files</b>: a folder (with subfolders, types, name with wildcards, latest versions only, changed files only) or a list <b>⏺ Recorded</b> by opening the files in the chosen order;
+</li><li>
+<b>what to do</b>: print or plot on the chosen printer, convert to PDF, PDF merge with cover page, ZIP, document list in Excel, DXF → DWG, PDF → DXF/DWG;
+</li><li>
+<b>when</b>: by hand, at a time on given days, every N minutes or when the files change (only while the program is open).
+ Results go to <i>Downloads\Project Viewer</i>.
+</li></ul>
+<h3 id="en-dxf-dwg">⇄ DXF ↔ DWG</h3>
+<p>On DXF files the <b>⇄ Save as DWG…</b> button creates the DWG (version 2000–2018) with <b>ODA File Converter</b> (free, https://www.opendesign.com/guestfiles/oda_file_converter), AutoCAD, nanoCAD or another CAD you indicate. It works on a copy; the DWG goes to <i>Downloads\Project Viewer\DWG</i>. If ODA is installed, DWG files can also be read with ODA (more faithful); <b>⇄ Read with LibreDWG / ODA</b> switches reader.</p>
+<h3 id="en-pdf-dxf-dwg">⇄ PDF → DXF / DWG</h3>
+<p>On PDF files the <b>⇄ PDF → DXF/DWG…</b> button turns a <b>vector</b> PDF drawing (exported from a CAD or calculation program) into DXF and, if ticked, also DWG:</p>
+<ul><li>
+lines, polylines, curves (approximated by segments), rectangles and texts are read; each PDF colour becomes a <code>PDF_RRGGBB</code> layer with the nearest AutoCAD colour, texts go on the <code>PDF_TESTI</code> layer (Arial style, height and width as in the PDF), the sheet border on <code>PDF_FOGLIO</code>;
+</li><li>
+<b>units</b>: millimetres on paper (1 mm of the sheet = 1 unit) or real metres at the drawing scale 1:N; the chosen pages (e.g. <code>1, 3-5</code>) are placed side by side in one DXF or one file per page; solid fills become outlines (they can be excluded);
+</li><li>
+the DXF (R12, read by every CAD) goes to <i>Downloads\Project Viewer\DXF</i>; the DWG is made with the program and version chosen in <b>⇄ Save as DWG</b> (ODA File Converter, AutoCAD, nanoCAD…) and goes to <i>Downloads\Project Viewer\DWG</i>. The PDF does not change;
+</li><li>
+limits: a <b>scan</b> (PDF made of images) has no vectors and cannot be converted; dimensions become lines and texts, not associative dimensions; hatches lose their pattern; texts turned into curves by the program that made the PDF stay as lines.
+ The same conversion is available as an <b>Automation</b> action ("Convert vector PDFs to DXF").
+</li></ul>
+<h2 id="en-8-pvm-as-a-design-control-tool">8. PVM as a design control tool</h2>
+<p>PVM is not only for looking at files: it works as a <b>control module of the design chain</b>. In parametric design (FEE, <i>Front End Engineering</i>: design data → calculation routines → documents and IFC model) every calculation chain ends by writing reports, drawings, cost estimate and IFC into the project folder; PVM reads that folder <b>without changing it</b> and checks that the results are consistent with each other. It is therefore the tool for the <b>designer's self-check</b>, before the external design verification.</p>
+<h3 id="en-what-it-checks-and-with-which-function">What it checks and with which function</h3>
+<table><thead><tr><th>Control level</th><th>Question</th><th>PVM function</th></tr></thead><tbody><tr><td>Completeness</td><td>Are all promised documents there, in their latest revision?</td><td>List with <i>Latest versions only</i>, <b>Σ Summary</b>, document register (Review 2), <b>checklists</b> (Review 4)</td></tr><tr><td>Form</td><td>Are code, revision, scale and dimensions present and right?</td><td>Title blocks, register and dimensions (Review 2)</td></tr><tr><td>Content of a single document</td><td>Typos, inconsistent numbers, superseded standards, missing chapters?</td><td>Reviewer (Review 3), <b>🤖 Analyse</b></td></tr><tr><td>Consistency between documents</td><td>Does the same data have the same value in reports, drawings, sheets and cost estimate? Are superseded revisions cited?</td><td>Consistency (Review 1), <b>≠ Compare</b> between revisions</td></tr><tr><td>IFC model</td><td>Is the model complete and clash-free? Does it respect maintenance clearances and escape routes? Is the schema the agreed one?</td><td><b>⚠ Check clashes</b> with BCF, <b>✔ Check model</b>, IFC schema in the Models list, on-the-fly federation</td></tr><tr><td>Model vs documents</td><td>Do model quantities match the cost estimate and reports?</td><td><b>Σ Quantities</b> + comparison with reports and cost estimate (Review 5)</td></tr><tr><td>Updates</td><td>After a recalculation, am I looking at the regenerated files?</td><td><b>● Auto refresh</b>, folder comparison (previous vs current revision)</td></tr><tr><td>Specific questions</td><td>Where does it say…? With which value?</td><td><b>🤖 Ask</b> with file and page (Review 6)</td></tr></tbody></table>
+<h3 id="en-how-it-fits-in-the-work-cycle">How it fits in the work cycle</h3>
+<ol><li>
+A calculation chain (or a change) produces or reissues documents and IFC (discipline and federated models).
+</li><li>
+In PVM open the relevant chapter with ◎ and run <b>🔎 Review</b>; on the IFC run <b>⚠ Clashes</b>, <b>✔ Check model</b> and <b>Σ Quantities</b>.
+</li><li>
+Download the findings as Excel/BCF/PDF: they become the phase's <b>control register</b> (issue, document and page, outcome, action).
+</li><li>
+Correct <b>the data or the routines</b>, not the single file by hand, and run the chain again; repeat the check until the open findings are only justified false alarms.
+</li><li>
+At the end of the phase the control register and the Excel/BCF files document the self-check, to be attached to the methodology report and made available to the verifier.
+</li></ol>
+<p>PVM does not sign or approve: automatic checks and AI comments show <b>where to look</b>; assessment and responsibility stay with the designer. The project's numerical values come only from the calculation routines, never from the AI.</p>
+<h2 id="en-9-settings">9. ⚙ Settings</h2>
+<p>All options in one place. They are saved only on this device.</p>
+<ul><li>
+<b>Appearance</b>: language, and font size of the list and menus.
+</li><li>
+<b>Files to show</b>:
+<ul><li>
+visible file types;
+</li><li>
+latest versions only;
+</li><li>
+date rule for files without a revision;
+</li><li>
+automatic reload.
+</li></ul>
+</li><li>
+<b>Layout</b>: list visible at start-up; open files shown one at a time, side by side or as windows.
+</li><li>
+<b>IFC models</b>: fixed, auto-hide or floating panels; realistic rendering at opening; <b>IFC schema of created files</b> (for the IFC files PVM writes, e.g. with <i>⇩ Create IFC</i> from 3D DXF):
+<ul><li>
+<b>IFC2x3</b>: for older programs or specifications that require it (surfaces as IfcFaceBasedSurfaceModel, ducts and pipes as IfcFlowSegment);
+</li><li>
+<b>IFC4</b> (default, recommended);
+</li><li>
+<b>IFC4.3 ADD2</b>: infrastructure and recent programs.
+ Reading recognises all three schemas, whatever the choice.
+</li></ul>
+</li><li>
+<b>Artificial intelligence</b>: API key and model. Opus 5.5 is recommended; Sonnet 5.5 and Haiku 5.5 are cheaper.
+</li></ul>
+<p><b>Save and apply</b> reloads the window. <b>Restore defaults</b> goes back to the initial settings; language and API key are kept.</p>
+<h2 id="en-10-keyboard-shortcuts">10. Keyboard shortcuts</h2>
+<table><thead><tr><th>Key</th><th>Action</th></tr></thead><tbody><tr><td>F1</td><td>this manual</td></tr><tr><td>F5</td><td>reload the file list</td></tr><tr><td>Shift+F5</td><td>reload the open file from disk</td></tr><tr><td>Ctrl+F5</td><td>close all views and re-read the list</td></tr><tr><td>Ctrl+P</td><td>print preview</td></tr><tr><td>Ctrl+Shift+P</td><td>print with Windows or Mac</td></tr><tr><td>T (IFC)</td><td>show or hide the ground</td></tr><tr><td>W A S D, Q E, Shift, Esc (IFC)</td><td>Walk and Fly</td></tr><tr><td>C (IFC, Walk)</td><td>collisions on/off</td></tr><tr><td>Z / Shift+Z (IFC)</td><td>Fit / Zoom all</td></tr><tr><td>F (IFC)</td><td>frame the selected element</td></tr><tr><td>Shift + left, right, middle</td><td>move the view (pan)</td></tr><tr><td>X (IFC)</td><td>opens/closes Section</td></tr><tr><td>Ctrl+Shift+S / M / F</td><td>detach the view / maximise / full screen</td></tr></tbody></table>
+<h2 id="en-11-privacy-and-security">11. Privacy and security</h2>
+<ul><li>
+The program <b>reads</b> files and never changes them (🔒 read-only). Conversions (DOC, PPT…) run on temporary copies; "Open with program…" opens a read-only copy by default.
+</li><li>
+On PC the built-in server answers only to this computer (127.0.0.1).
+</li><li>
+No data leaves the device unless you ask for it:
+<ul><li>
+with <b>Copy and open the chosen AI</b>, you paste the text yourself;
+</li><li>
+with an API key, the prepared text is sent to Anthropic.
+</li></ul>
+</li></ul>
+<h2 id="en-12-updating-this-manual">12. Updating this manual</h2>
+<p>The manual is written in <code>manual/MANUALE.it.md</code> and <code>manual/MANUAL.en.md</code>. With every new version of the program:</p>
+<ol><li>
+update the manual;
+</li><li>
+run <code>python tools/build_manual.py</code>, which regenerates the <code>aiuto.html</code> page of the PC version and of the web app.
+</li></ol>
+</section>
+</main>
+<script>
+(function () {
+  var q = (location.hash.match(/lang=(it|en)/) || [])[1], l = q;
+  if (!l) { try { l = localStorage.getItem('pv-lingua'); } catch (e) {} }
+  if (!l) l = (navigator.language || 'it').slice(0, 2) === 'it' ? 'it' : 'en';
+  function mostra(x) {
+    document.documentElement.lang = x;
+    document.querySelectorAll('[data-l]').forEach(function (e) { e.style.display = e.getAttribute('data-l') === x ? '' : 'none'; });
+    document.querySelectorAll('[data-sel]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sel') === x)); b.onclick = function () { mostra(b.getAttribute('data-sel')); }; });
+  }
+  mostra(l === 'en' ? 'en' : 'it');
+})();
+</script>
+</body></html>
