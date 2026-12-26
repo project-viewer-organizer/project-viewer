@@ -59,8 +59,9 @@ function avvia() {
   }
   function azioni(testa) {
     const b = (t, fn) => el('button', { text: t, onclick: fn });
-    scheda.replaceChildren(...testa, el('div', { class: 'v-az' },
-      b('Inquadra', () => (mostrato ? mostraDavvero(mostrato) : comando('b-zoom-sel'))), b('Isola', () => comando('b-isola')), b('Nascondi', () => { comando('b-nascondi'); avvisaCon('Nascosto. In «Piani e discipline» c\'è «Mostra tutto».'); }), b('Trasparente', () => comando('b-trasp'))), dati, bTutti, tutti);
+    scheda.replaceChildren(); scheda.append(...[...testa, el('div', { class: 'v-az' },
+      b('Inquadra', () => (mostrato ? mostraDavvero(mostrato) : comando('b-zoom-sel'))), b('Isola', () => comando('b-isola')), b('Nascondi', () => { comando('b-nascondi'); avvisaCon('Nascosto. In «Piani e discipline» c\'è «Mostra tutto».'); }), b('Trasparente', () => comando('b-trasp'))), mostrato && madre.PVCANTIERE ? el('div', { class: 'v-az', style: 'grid-template-columns:1fr 1fr;margin-top:10px' }, b('Misura', () => madre.PVCANTIERE('misura', mostrato.guid)), b('Segnala', () => madre.PVCANTIERE('segnala', mostrato.guid))) : null,
+      dati, bTutti, tutti].filter(Boolean));
     tutti.append(props); scheda.classList.add('su'); scheda.scrollTop = 0;
   }
   function riempi() {                              // dati principali presi dalla tabella appena compilata
