@@ -1,0 +1,6 @@
+App di cantiere - versione di prova
+Copyright (c) 2026, l'autore di questo deposito. Tutti i diritti riservati.
+
+Questa cartella NON è coperta dalla licenza GPL del resto del deposito. È pubblicata solo perché l'app si possa
+aprire dal suo indirizzo: non è concesso copiarla, modificarla, ridistribuirla o usarla in altri programmi.
+Fanno eccezione le librerie di terzi in lib/ e ifc/lib/, ciascuna con la propria licenza.
