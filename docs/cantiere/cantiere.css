@@ -8,14 +8,14 @@ button,input,select,textarea{font:inherit;color:inherit}button{touch-action:mani
 #testa{flex:none;background:#0b0b10;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;display:flex;align-items:center;gap:10px}
 #testa b{display:block;font-size:20px;line-height:1.2}#testa small{display:block;color:#b9c4c0;font-size:14.5px}
 #testa>div{min-width:0}#titolo,#sotto{overflow:hidden;text-overflow:ellipsis}
-#testa>div{flex:1}#cerca{flex:none;min-height:46px;border:0;border-radius:12px;background:#23262d;color:#fff;font-weight:650;padding:0 16px;margin:-4px -4px -4px 0}
+#testa>div{flex:1}#cerca,#tavole{flex:none;min-height:46px;border:0;border-radius:12px;background:#23262d;color:#fff;font-weight:650;padding:0 16px;margin:-4px -4px -4px 0}#tavole{margin-right:0;padding:0 13px}#cerca{padding:0 13px}
 #indietro{flex:none;width:46px;height:46px;margin:-4px 0 -4px -8px;border:0;border-radius:12px;background:#23262d;color:#fff;font-size:30px;line-height:1;padding:0 0 4px}
 #corpo{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 20px);width:100%;max-width:720px;margin:0 auto}
 .grande{display:block;width:100%;text-align:left;border:0;border-radius:16px;background:var(--verde);color:#fff;padding:18px;margin:0 0 12px;font-size:21px;font-weight:650;min-height:82px}
 .grande small{display:block;font-weight:400;font-size:15.5px;margin-top:2px}.grande.a{background:var(--ambra)}
 .grande.w{background:#fff;color:var(--testo);border:1px solid var(--riga)}.grande.w small{color:var(--grigio)}.grande:active{filter:brightness(.92)}
 .box{border:1px solid var(--riga);border-radius:14px;padding:14px;margin:0 0 12px}.box p{margin:4px 0 0;color:var(--grigio)}
-.b{min-height:50px;width:100%;border:1px solid var(--riga);border-radius:12px;background:#fff;font-weight:650;padding:0 12px;margin-top:10px}.b.v{background:var(--verde);border-color:var(--verde);color:#fff}.b.r{color:#a3211b}
+.b{min-height:50px;width:100%;border:1px solid var(--riga);border-radius:12px;background:#fff;font-weight:650;padding:0 12px;margin-top:10px}.b.v{background:var(--verde);border-color:var(--verde);color:#fff}.b.r{display:grid;place-items:center;font-size:inherit;color:#a3211b}
 .b:disabled{opacity:.45}.b:active{filter:brightness(.94)}.due{display:flex;gap:9px}.due>*{flex:1}
 .pq{display:flex;gap:7px;margin:8px 0}.pq button{flex:1;min-width:0;min-height:50px;border:1px solid var(--riga);border-radius:12px;background:#fff;font-weight:650;padding:0 2px}.pq button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}.pq.a button[aria-pressed=true]{background:var(--ambra);border-color:var(--ambra)}
 .r{display:flex;justify-content:space-between;gap:14px;font-size:15.5px;padding:3px 0}.r span:first-child{color:var(--grigio)}.r span:last-child{font-weight:650;text-align:right}
@@ -35,3 +35,6 @@ label.c textarea{min-height:96px}
 .zoom{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;flex-direction:column;gap:9px}.zoom button{width:54px;height:54px;border-radius:15px;border:1px solid var(--riga);background:#fff;font-size:26px}
 @media (min-width:760px){#foglio{left:auto;right:14px;bottom:14px;width:400px;border-radius:20px;max-height:calc(100% - 28px)}}
 #quantita table{width:100%;border-collapse:collapse;font-size:15.5px;margin-top:8px}#quantita td,#quantita th{padding:9px 4px;border-top:1px solid #e3eae7;text-align:left}#quantita th{color:var(--grigio);font-weight:600;border:0}#quantita :is(td,th):nth-child(n+2){text-align:right;white-space:nowrap}
+.grande.c{background:var(--blu)}h2{font-size:18px;margin:24px 0 4px}.tre{display:flex;gap:8px}.tre>*{flex:1;min-width:0}.gr{margin-top:10px}.gr>input,.gr>select,div.c>input,div.c>textarea{display:block;width:100%;min-height:50px;border:1px solid #9fb0a8;border-radius:12px;padding:10px 13px;background:#fff;margin-top:4px}div.c>textarea{min-height:110px}
+.pq.s button[data-k=no][aria-pressed=true]{background:var(--ambra);border-color:var(--ambra)}.pq.s button[data-k=non_applicabile][aria-pressed=true]{background:#53635d;border-color:#53635d}.conta{font-weight:650;margin:16px 0 0}a.link{display:grid;place-items:center;text-decoration:none;color:inherit}
+.pq button{font-size:16px}
