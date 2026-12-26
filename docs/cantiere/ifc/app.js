@@ -84,7 +84,7 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 const ambienteReale = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 let reale = true; try { reale = localStorage.getItem('pv-ifc-reale') !== '0'; } catch (e) { /* */ }
 sole.shadow.mapSize.set(4096, 4096); sole.shadow.bias = -0.0003; sole.shadow.normalBias = 0.03;
-function impostaLuci() {
+function impostaLuci() { ravviva(600, true);
   renderer.toneMapping = reale ? (composer && qualita !== 'base' ? THREE.NeutralToneMapping : THREE.ACESFilmicToneMapping) : THREE.NoToneMapping;   // 2.2: Neutral con il post-processing (ACES nel composer sbiadiva i colori) renderer.toneMappingExposure = qualita === 'base' ? 0.9 : 1.0;
   renderer.shadowMap.enabled = reale; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sole.castShadow = reale && !piani.length;
   scene.environment = reale ? ambienteReale : null; scene.environmentIntensity = qualita === 'base' ? 0.4 : 0.6;
@@ -94,7 +94,7 @@ function impostaLuci() {
   for (const o of oggetti) o.material.needsUpdate = true;
 }
 let centroOmbre = null;
-function adattaOmbre(vicino) {       // il sole inquadra la parte principale del modello (esclusi elementi lontani)
+function adattaOmbre(vicino) { ravviva(600, true);       // il sole inquadra la parte principale del modello (esclusi elementi lontani)
   // 2.2: in Cammina/Vola le ombre coprono solo 30 m attorno alla camera: molto più nitide (prima erano a gradini)
   const b = boxNucleo(); if (b.isEmpty()) return;
   let c = b.getCenter(new THREE.Vector3()), r = b.getSize(new THREE.Vector3()).length() * 0.6 + 2;
@@ -111,6 +111,7 @@ if (!/^(base|alta|massima)$/.test(qualita)) qualita = 'alta';
 let composer = null, passoAO = null, passoSMAA = null;
 let MAT_BORDO = null;   // creato al primo uso (deve seguire i piani di sezione)
 let codaBordi = 0;
+let ombreFino = 0, vivoFino = 0, vistaPrec = '', tDisegno = 0, tOmbre = -1e9;
 function usaFX() { return !!composer && qualita !== 'base'; }
 function preparaFX() {
   if (!FX || composer) return;
@@ -207,7 +208,7 @@ const piani = [];                                   // [] = nessuna sezione; [se
 const pianiBox = [0, 1, 2, 3, 4, 5].map(() => new THREE.Plane());
 
 var inquadraturaAuto = false;          // 2.1: finché l'utente non muove la vista, al cambio di dimensioni si reinquadra
-function ridimensiona() {
+function ridimensiona() { ravviva();
   const r = $('vista').getBoundingClientRect(); if (!r.width || !r.height) return;
   renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
   if (composer) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(r.width, r.height); }
@@ -329,7 +330,7 @@ let isolato = null;
 function tuttiEl() { return modelli.flatMap((m) => [...m.elementi.values()]).filter((e) => e.mesh.length); }
 
 let tTerreno = 0, firmaVis = '';
-function applicaStili() {
+function applicaStili() { ravviva(600, true);
   clearTimeout(tTerreno); tTerreno = setTimeout(() => { const f = Object.entries(statoDisc).map(([k, s]) => k + (s.vis ? 1 : 0)).join() + '|' + (isolato ? isolato.size : 0) + '|' + nascosti.size; if (f !== firmaVis) { firmaVis = f; adattaTerreno(); } }, 400);   // 2.1: griglia sull'area visibile
   for (const el of tuttiEl()) {
     const sd = statoDisc[el.disc] || { vis: true, alfa: 1 };
@@ -1462,10 +1463,12 @@ function mostraGruppo() {                 // proprietà di un gruppo: conteggi, 
   const p = $('props'); p.innerHTML = h + '</table><div class="nota" style="margin-top:4px">Nascondi, Isola, Trasparente e Zoom selezione valgono per tutto il gruppo. <kbd>F</kbd>: inquadra il gruppo.</div>';
   p.querySelectorAll('.sel-l').forEach((td) => { td.onclick = () => { const el = els[+td.dataset.i]; selezionato = el; applicaStili(); mostraProps(el).then(() => { const n = document.createElement('div'); n.className = 'btns'; const bt = document.createElement('button'); bt.textContent = `← Gruppo (${selSet.size})`; bt.onclick = mostraGruppo; n.append(bt); p.prepend(n); }); }; });
 }
-function inquadraEl(el) {
+function inquadraEl(el, k = 1, giu = 0) {          // k: quanto più lontano; giu: parte dello schermo coperta in basso da un foglio
   const b = new THREE.Box3(); el.mesh.forEach((m) => b.expandByObject(m)); const c = b.getCenter(new THREE.Vector3());
   const s = Math.max(2, b.getSize(new THREE.Vector3()).length());
-  impostaModo('orbita'); orbit.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0.6, 0.5, 0.8).multiplyScalar(s * 1.2)); orbit.update();
+  impostaModo('orbita'); orbit.target.copy(c); camera.position.copy(c).add(new THREE.Vector3(0.6, 0.5, 0.8).multiplyScalar(s * 1.2 * k));
+  if (giu) { const d = giu * camera.position.distanceTo(c) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)); camera.position.y -= d; orbit.target.y -= d; }
+  orbit.update();
 }
 async function mostraProps(el) {
   const p = $('props'); avvisa('selezione', el);
@@ -1740,13 +1743,22 @@ impostaLuci();
 function disegna() { if (usaFX()) composer.render(); else renderer.render(scene, camera); }
 function hud(t) { $('hud').textContent = t; $('hud').dataset.msg = t; tHud = performance.now(); }
 let tHud = 0;
+// App di cantiere: a modello fermo si ridisegna due volte al secondo invece di sessanta, così il telefono non si scarica.
+// Si disegna subito quando si muove la vista, si tocca lo schermo o cambia qualcosa nel modello.
+function ravviva(ms = 600, ombre = false) { if (ombre) ombreFino = performance.now() + ms; vivoFino = Math.max(vivoFino, performance.now() + ms); }
+for (const n of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchmove', 'keydown', 'click', 'resize']) addEventListener(n, () => ravviva(600, n === 'pointerup' || n === 'click'), { capture: true, passive: true });
+new ResizeObserver(() => ravviva()).observe(renderer.domElement.parentElement);
+function daDisegnare(t) {
+  const c = camera.matrixWorld.elements, v = [c[0], c[1], c[4], c[5], c[6], c[8], c[9], c[12], c[13], c[14], camera.zoom, renderer.domElement.width, renderer.domElement.height].map((x) => x.toFixed(4)).join();
+  const si = v !== vistaPrec || performance.now() < vivoFino || t - tDisegno > 500 || t < tDisegno; const fermo = t - tDisegno > 500; vistaPrec = v; if (si) { tDisegno = t; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = fermo && t - tOmbre > 2000 || performance.now() < ombreFino && t - tOmbre > 150; if (renderer.shadowMap.needsUpdate) tOmbre = t; } return si;
+}
 function ciclo(t) {
   const dt = Math.min(0.1, (t - tPrec) / 1000); tPrec = t;
   muovi(dt); if (orbit.enabled) orbit.update();
   if (plc.isLocked && $('hud').dataset.pos && performance.now() - tHud > 2500) $('hud').textContent = `${modo === 'cammina' ? 'Cammina' : 'Vola'} · ${$('hud').dataset.pos} · Esc per uscire`;
   if ((modo === 'cammina' || modo === 'vola') && reale && (!centroOmbre || centroOmbre.distanceTo(camera.position) > 6)) adattaOmbre(true);
   else if (!(modo === 'cammina' || modo === 'vola') && centroOmbre) adattaOmbre(false);
-  if (!pausaDisegno) disegna(); requestAnimationFrame(ciclo);
+  camera.updateMatrixWorld(); if (!pausaDisegno && daDisegnare(t)) disegna(); requestAnimationFrame(ciclo);
 }
 requestAnimationFrame(ciclo);
 elencoProgetto();

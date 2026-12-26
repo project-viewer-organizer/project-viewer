@@ -82,7 +82,8 @@ function avvia() {
   let velati = [];
   function svela() { if (!velati.length) return; velati.forEach((x) => V.trasparenti.delete(x)); velati = []; V.applicaStili(); }
   function mostraDavvero(e) {
-    svela(); V.inquadraEl(e);
+    svela(); const alto = innerWidth < 760 && getComputedStyle(scheda).display !== 'none' && scheda.classList.contains('su') ? scheda.offsetHeight / innerHeight : 0;
+    V.inquadraEl(e, innerWidth < innerHeight ? 1.9 : 1.3, alto);
     const { THREE } = window.PVFX, { camera } = window.PVIFC, b = new THREE.Box3(), c = new THREE.Vector3(), raggio = new THREE.Raycaster(), davanti = new Set();
     e.mesh.forEach((m) => b.expandByObject(m)); b.getCenter(c); camera.updateMatrixWorld();
     const mesh = V.tuttiEl().flatMap((x) => (x === e ? [] : x.mesh)).filter((m) => m.visible);
