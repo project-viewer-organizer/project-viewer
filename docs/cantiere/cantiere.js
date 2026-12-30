@@ -1,4 +1,4 @@
-// App di cantiere 0.7.0 (30/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.7.1 (30/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -135,7 +135,7 @@ function guida(aperto) {
       F && !c.nofilm ? bottone('Guardalo nel filmato', () => filmato(nelFilm().indexOf(c), c.id)) : null)));
   $('indietro').hidden = false; $('indietro').onclick = tornaDallaGuida;
 }
-const nelFilm = () => GUIDA.capitoli.filter((c) => !c.nofilm);      // il filmato è della 0.4.0: i capitoli aggiunti dopo non ci sono ancora
+const nelFilm = () => GUIDA.capitoli.filter((c) => !c.nofilm);      // `nofilm` in guida.js toglie dal filmato un capitolo aggiunto dopo il montaggio
 function filmato(i, da) {                          // da: capitolo della guida a cui tornare
   if (!navigator.onLine) { avvisa('Il filmato si vede quando c\'è la rete. La guida qui sotto c\'è sempre.', 5000); return; }
   const f = innerWidth < 760 ? GUIDA.film.alto : GUIDA.film.largo, v = el('video', { src: `guida/${f.file}`, controls: '', playsinline: '', preload: 'metadata' });
