@@ -1,4 +1,4 @@
-// App di cantiere 0.4.0 (26/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.5.0 (30/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -88,15 +88,16 @@ function schermata(titolo, sotto, ...figli) {
 const quando = (x) => { const t = iso(new Date(x)), g = t.slice(0, 10); return `${g === oggi() ? 'oggi' : itData(g)} alle ${t.slice(11, 16)}`; };
 async function casa() {
   R = (await DB.rilievi(C.id)).filter((r) => r.stato !== 'bozza').sort((a, b) => (a.creato < b.creato ? -1 : 1));
-  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length;
+  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length, sic = m.filter((r) => ['ispezione', 'pericolo', 'risolto'].includes(r.tipo)).length;
   schermata(C.man.nome, `Preparato ${quando(C.man.creato)} · ${frase()}`,
     guidaVista() ? null : invitoGuida(),
     grande('', 'Misura', 'tocca l\'elemento e segna quanto è fatto', () => modello('misura')),
     grande('a', 'Segnala', 'nota, difetto o non conformità, con foto', () => modello('segnala')),
     C.dati.liste?.length ? grande('c', 'Controlla', 'lista di spunta della lavorazione', () => modello('controlla')) : null,
+    C.dati.sicurezza ? grande('s', 'Sicurezza', SIC.sotto(), () => sicurezza()) : null,
     grande('w', 'Giornale', 'presenze, lavori, materiali', () => giornale()),
     grande('w', C.tavole.length ? 'Modello e tavole' : 'Modello', 'guarda, cerca, prendi le distanze', () => modello('guarda')),
-    m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
+    m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), sic && quanti(sic, 'rilievo di sicurezza', 'rilievi di sicurezza'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
       el('div', { class: 'due' }, bottone('Rivedi', elencoRilievi), bottone('Manda in ufficio', manda, 'v')))
       : R.length ? grande('w', 'Rilievi mandati', quanti(R.length, 'rilievo', 'rilievi'), elencoRilievi) : null, guidaVista() ? invitoGuida() : null);
 }
@@ -111,7 +112,7 @@ async function preparaSenzaRete() {
   } catch (e) { salvata = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.active?.scriptURL === new URL('sw.js', location.href).href ? 'si' : 'mai'; }
   if (C && $('titolo').textContent === C.man.nome) $('sotto').textContent = `Preparato ${quando(C.man.creato)} · ${frase()}`;
 }
-const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta' };
+const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta', ispezione: 'Ispezione di sicurezza', pericolo: 'Problema di sicurezza', risolto: 'Problema risolto' };
 function elencoRilievi() {
   schermata('I miei rilievi', C.man.nome, R.length ? R.slice().reverse().map((r) => el('div', { class: 'box' }, el('b', { text: `${nomi[r.tipo]}${r.tipo === 'misura' ? ` · ${num(r.pct)} %` : ''}` }),
     el('p', { text: r.elemento }), r.testo ? el('p', { text: r.testo }) : null, el('p', { text: `${quando(r.creato)}${r.foto.length ? ` · ${quanti(r.foto.length, 'foto', 'foto')}` : ''} · ${r.stato === 'mandato' ? 'mandato' : 'da mandare'}` }),
@@ -129,14 +130,15 @@ function guida(aperto) {
   localStorage.setItem('cantiere-guida', '1'); const F = GUIDA.film;
   schermata('Come si usa', C?.man.nome, F ? grande('', 'Guarda il filmato', `${Math.round(F.alto.durata / 60)} minuti, con voce e sottotitoli`, () => filmato(0)) : null,
     GUIDA.capitoli.map((c, i) => el('details', { class: 'gui', open: c.id === aperto || null }, el('summary', {}, `${i + 1}. ${c.titolo}`), el('img', { src: `guida/${c.img}.jpg`, alt: '', loading: 'lazy' }), el('ol', {}, c.passi.map((t) => el('li', { text: t }))), el('b', { text: 'Da sapere' }), el('ul', {}, c.note.map((t) => el('li', { text: t }))),
-      F ? bottone('Guardalo nel filmato', () => filmato(i, c.id)) : null)));
+      F && !c.nofilm ? bottone('Guardalo nel filmato', () => filmato(nelFilm().indexOf(c), c.id)) : null)));
   $('indietro').hidden = false; $('indietro').onclick = tornaDallaGuida;
 }
+const nelFilm = () => GUIDA.capitoli.filter((c) => !c.nofilm);      // il filmato è della 0.4.0: i capitoli aggiunti dopo non ci sono ancora
 function filmato(i, da) {                          // da: capitolo della guida a cui tornare
   if (!navigator.onLine) { avvisa('Il filmato si vede quando c\'è la rete. La guida qui sotto c\'è sempre.', 5000); return; }
   const f = innerWidth < 760 ? GUIDA.film.alto : GUIDA.film.largo, v = el('video', { src: `guida/${f.file}`, controls: '', playsinline: '', preload: 'metadata' });
   const vai = (k) => { v.currentTime = f.capitoli[k]; v.play().catch(() => { /* parte dal tasto del lettore */ }); $('corpo').scrollTop = 0; };
-  const cap = GUIDA.capitoli.map((c, k) => el('button', { class: 'voce', onclick: () => vai(k) }, el('span', {}, el('b', { text: c.titolo })), el('i', { text: minuti(f.capitoli[k]) })));
+  const cap = nelFilm().map((c, k) => el('button', { class: 'voce', onclick: () => vai(k) }, el('span', {}, el('b', { text: c.titolo })), el('i', { text: minuti(f.capitoli[k]) })));
   v.onerror = () => avvisa('Il filmato non si apre: controlla la rete e riprova. La guida c\'è sempre.', 6000);
   v.ontimeupdate = () => { const k = f.capitoli.findLastIndex((t) => v.currentTime >= t - 0.2); cap.forEach((b, j) => b.classList.toggle('ora', j === k)); };
   schermata('Filmato', C?.man.nome, el('div', { class: 'film' }, v), cap); $('indietro').hidden = false; $('indietro').onclick = () => guida(da);
@@ -182,9 +184,9 @@ window.apriQuantita = (righe) => {                 // «Quantità del modello»,
   $('indietro').onclick = () => modello('guarda');
 };
 const COL = { senza: '#c9d1ce', fare: '#f3f5f4', parte: '#f0a02c', fatto: '#17a05e', corpo: '#8fb7d3' };
-const TITOLI = { misura: ['Misura', 'tocca un elemento o cercalo'], segnala: ['Segnala', 'tocca l\'elemento interessato'], controlla: ['Controlla', 'tocca l\'elemento da controllare'], guarda: ['Modello', ''] };
+const TITOLI = { misura: ['Misura', 'tocca un elemento o cercalo'], segnala: ['Segnala', 'tocca l\'elemento interessato'], controlla: ['Controlla', 'tocca l\'elemento da controllare'], sicurezza: ['Dove è il problema?', 'tocca l\'elemento'], guarda: ['Modello', ''] };
 async function modello(m) {
-  modo = m; scelto = null; $('cerca').hidden = $('tavole').hidden = true; $('titolo').textContent = TITOLI[m][0]; $('sotto').textContent = TITOLI[m][1] || C.man.nome; $('indietro').hidden = false; $('indietro').onclick = () => { V?.seleziona(null); casa(); };
+  modo = m; scelto = null; $('cerca').hidden = $('tavole').hidden = true; $('titolo').textContent = TITOLI[m][0]; $('sotto').textContent = TITOLI[m][1] || C.man.nome; $('indietro').hidden = false; $('indietro').onclick = () => { V?.seleziona(null); if (riportaElemento && m === 'sicurezza') riportaElemento(null); else casa(); };
   $('corpo').hidden = true; $('vista3d').hidden = false; $('legenda').replaceChildren(); foglioIniziale();
   if (!telaio) { avvisa('Apro il modello…', 0); try { await caricaModello(); } catch (e) { telaio.remove(); telaio = null; avvisa(e.message, 7000); return; } avvisa(''); }
   if (modo !== m) return;
@@ -214,7 +216,7 @@ function colora() {
 }
 function foglioIniziale() { $('foglio').replaceChildren(...(modo === 'guarda' ? [] : [el('div', { class: 'due' }, bottone('Cerca nell\'elenco', elenco), modo !== 'misura' ? bottone('Senza elemento', () => SCHEDA[modo](null)) : null), modo === 'segnala' && aperte().length ? bottone(`Da chiudere: ${aperte().length}`, elencoAperte) : null].filter(Boolean))); $('foglio').firstChild?.querySelectorAll('.b').forEach((b) => { b.style.marginTop = 0; }); }
 function tocca(e) { if (!e) { if (scelto) { scelto = null; foglioIniziale(); } return; } scelto = e.guid; SCHEDA[modo]([e.guid]); }
-const SCHEDA = { misura: (g) => misura(g), segnala: (g) => segnala(g), controlla: (g) => scegliLista(g) };
+const SCHEDA = { misura: (g) => misura(g), segnala: (g) => segnala(g), controlla: (g) => scegliLista(g), sicurezza: (g) => schedaSicurezza(g) };
 const capo = (t, s) => el('div', { class: 'capo' }, el('div', {}, el('b', { text: t }), s ? el('small', { text: s }) : null), el('button', { class: 'x', text: '✕', 'aria-label': 'Chiudi', onclick: () => { V?.seleziona(null); scelto = null; foglioIniziale(); } }));
 const nomeEl = (g) => bello(C.dati.elementi[g]?.n || V?.tuttiEl().find((e) => e.guid === g)?.nome || 'Elemento');
 
@@ -405,7 +407,7 @@ async function fileRilievi(l) {
     if (x.risposte) x.risposte = x.risposte.map((q) => ({ ...q, foto: q.foto.map((i) => F[i].file) }));
     rilievi.push({ ...x, foto: F });
   }
-  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.3', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.4.0', scritto: iso(), rilievi }, null, 1));
+  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.4', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.5.0', scritto: iso(), rilievi }, null, 1));
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(C.k), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
   const t = iso(); return new File([testoB('PVR1'), iv, ct], `Rilievi_${C.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
 }

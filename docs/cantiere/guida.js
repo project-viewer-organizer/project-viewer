@@ -1,4 +1,4 @@
-// Guida dell'app di cantiere 0.4.0 (26/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
+// Guida dell'app di cantiere 0.5.0 (30/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
 // Gli stessi testi fanno il manuale in PDF. `film` lo scrive il montaggio: durata, peso e inizio dei capitoli.
 'use strict';
 window.GUIDA = {
@@ -15,6 +15,9 @@ window.GUIDA = {
     { id: 'controlla', titolo: 'Controllare con la lista', img: 'lista',
       passi: ['Tocca Controlla e poi l\'elemento: compaiono le liste adatte.', 'Rispondi punto per punto: Sì, No o Non serve. Dove si misura, scrivi il valore: se è fuori limite il No si segna da solo.', 'Se rispondi No, scrivi che cosa non va o fai una foto. Poi tocca «Salva la lista».'],
       note: ['Puoi interrompere e riprendere: le risposte restano.', 'Il pulsante Controlla c\'è solo se l\'ufficio ha messo delle liste nel cantiere.'] },
+    { id: 'sicurezza', titolo: 'Fare l\'ispezione di sicurezza', img: 'sicurezza', nofilm: true,
+      passi: ['Tocca Sicurezza e poi «Fai l\'ispezione». Trovi solo i punti che servono ai lavori in corso.', 'Rispondi Sì, No o Non serve. Se in cantiere si fa altro, in fondo aggiungi i suoi punti.', 'Con un No scrivi che cosa non va, fai una foto e indica chi lo risolve ed entro quando.', 'Tocca «Salva l\'ispezione» e poi «Manda in ufficio».'],
+      note: ['Se c\'è pericolo immediato, prima fai allontanare le persone e avvisa il coordinatore. L\'app non avvisa nessuno da sola.', 'Per un pericolo visto fuori dall\'ispezione usa «Segnala un problema».', 'In «Assegnati a me» trovi i problemi col tuo nome. Quando ne hai sistemato uno tocca «È stato risolto» e fai la foto: lo chiude il coordinatore, dopo averlo visto.', 'Puoi interrompere e riprendere: le risposte restano.'] },
     { id: 'giornale', titolo: 'Scrivere il giornale', img: 'giornale',
       passi: ['Tocca Giornale: il giorno è già quello di oggi.', 'Segna il meteo, quanti operai c\'erano per ogni impresa e i mezzi.', 'Scrivi che cosa si è fatto, una lavorazione per riga, e i materiali arrivati con il numero della bolla.', 'Tocca «Salva la giornata».'],
       note: ['Quello che scrivi si conserva da solo, anche se chiudi l\'app a metà.', 'Per correggere una giornata, riapri il giornale su quel giorno e salva di nuovo.', 'Negli altri fatti non scrivere nomi di infortunati né dati sulla salute.'] },
