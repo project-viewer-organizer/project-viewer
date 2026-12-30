@@ -1,4 +1,4 @@
-// App di cantiere 0.5.0 (30/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.7.0 (30/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -88,16 +88,18 @@ function schermata(titolo, sotto, ...figli) {
 const quando = (x) => { const t = iso(new Date(x)), g = t.slice(0, 10); return `${g === oggi() ? 'oggi' : itData(g)} alle ${t.slice(11, 16)}`; };
 async function casa() {
   R = (await DB.rilievi(C.id)).filter((r) => r.stato !== 'bozza').sort((a, b) => (a.creato < b.creato ? -1 : 1));
-  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length, sic = m.filter((r) => ['ispezione', 'pericolo', 'risolto'].includes(r.tipo)).length;
+  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length, gir = m.filter((r) => r.tipo === 'giro').length, sic = m.filter((r) => ['ispezione', 'pericolo', 'risolto'].includes(r.tipo)).length;
   schermata(C.man.nome, `Preparato ${quando(C.man.creato)} · ${frase()}`,
     guidaVista() ? null : invitoGuida(),
     grande('', 'Misura', 'tocca l\'elemento e segna quanto è fatto', () => modello('misura')),
     grande('a', 'Segnala', 'nota, difetto o non conformità, con foto', () => modello('segnala')),
     C.dati.liste?.length ? grande('c', 'Controlla', 'lista di spunta della lavorazione', () => modello('controlla')) : null,
+    arrestiVivi().length ? grande('w', 'Ok della Direzione Lavori', sottoArresti(), elencoArresti) : null,
+    C.dati.giro ? grande('vi', 'Giro con foto', GIRO.sotto(), () => giro()) : null,
     C.dati.sicurezza ? grande('s', 'Sicurezza', SIC.sotto(), () => sicurezza()) : null,
     grande('w', 'Giornale', 'presenze, lavori, materiali', () => giornale()),
     grande('w', C.tavole.length ? 'Modello e tavole' : 'Modello', 'guarda, cerca, prendi le distanze', () => modello('guarda')),
-    m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), sic && quanti(sic, 'rilievo di sicurezza', 'rilievi di sicurezza'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
+    m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), gir && quanti(gir, 'giro con foto', 'giri con foto'), sic && quanti(sic, 'rilievo di sicurezza', 'rilievi di sicurezza'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
       el('div', { class: 'due' }, bottone('Rivedi', elencoRilievi), bottone('Manda in ufficio', manda, 'v')))
       : R.length ? grande('w', 'Rilievi mandati', quanti(R.length, 'rilievo', 'rilievi'), elencoRilievi) : null, guidaVista() ? invitoGuida() : null);
 }
@@ -112,10 +114,10 @@ async function preparaSenzaRete() {
   } catch (e) { salvata = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.active?.scriptURL === new URL('sw.js', location.href).href ? 'si' : 'mai'; }
   if (C && $('titolo').textContent === C.man.nome) $('sotto').textContent = `Preparato ${quando(C.man.creato)} · ${frase()}`;
 }
-const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta', ispezione: 'Ispezione di sicurezza', pericolo: 'Problema di sicurezza', risolto: 'Problema risolto' };
+const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta', ispezione: 'Ispezione di sicurezza', pericolo: 'Problema di sicurezza', risolto: 'Problema risolto', giro: 'Giro con foto' };
 function elencoRilievi() {
   schermata('I miei rilievi', C.man.nome, R.length ? R.slice().reverse().map((r) => el('div', { class: 'box' }, el('b', { text: `${nomi[r.tipo]}${r.tipo === 'misura' ? ` · ${num(r.pct)} %` : ''}` }),
-    el('p', { text: r.elemento }), r.testo ? el('p', { text: r.testo }) : null, el('p', { text: `${quando(r.creato)}${r.foto.length ? ` · ${quanti(r.foto.length, 'foto', 'foto')}` : ''} · ${r.stato === 'mandato' ? 'mandato' : 'da mandare'}` }),
+    el('p', { text: r.elemento }), r.testo ? el('p', { text: r.testo }) : null, el('p', { text: `${quando(r.creato)}${r.foto.length ? ` · ${quanti(r.punti?.length ?? r.foto.length, 'foto', 'foto')}` : ''} · ${r.stato === 'mandato' ? 'mandato' : 'da mandare'}` }),
     r.stato === 'da_mandare' ? el('button', { class: 'b r', text: 'Togli', onclick: async (ev) => { const b = ev.currentTarget; if (b.dataset.ok) { await DB.togli('rilievi', r.id); R = R.filter((x) => x !== r); elencoRilievi(); } else { b.dataset.ok = 1; b.textContent = 'Tocca ancora per togliere'; } } }) : null))
     : el('p', { text: 'Ancora nessun rilievo.' }), daMandare().length ? bottone('Manda in ufficio', manda, 'v') : null);
 }
@@ -270,6 +272,7 @@ function misura(guid, voceScelta) {
   f.replaceChildren(...[capo(uno ? bello(e.n) : quanti(guid.length, 'elemento', 'elementi'), corpo ? breve(nomeVoce(voce)) : uno ? breve(nomeVoce(e.v[0][0])) : 'la stessa percentuale per tutti'),
     ...(uno && !corpo ? e.v.slice(0, 4).map(([n, k], i) => riga(e.v.length > 1 ? `Quantità ${C.dati.voci[n]?.codice || n}` : 'Quantità dal modello', `${num(k)} ${C.dati.voci[n]?.um || ''}`)) : []),
     uno ? riga('Tipo', tipoDi[e.t]) : null, st ? riga('Risulta eseguito', st.pct ? `${num(st.pct)} %${st.data ? ' al ' + itData(st.data) : ''}` : 'niente') : null,
+    ...(corpo ? [] : mancaOk(guid).map(([l, x]) => cartello(l, x))), uno ? dalProgetto(guid[0]) : null,
     corpo ? el('div', { class: 'avv', text: 'È una voce a corpo: la percentuale vale per tutta la voce, non solo per questo elemento.' }) : null,
     el('b', { style: 'display:block;margin-top:10px', text: 'Eseguito a oggi, in totale' }), q, altro, avv,
     el('label', { class: 'c' }, 'Data della misura', data), nome.riga, campoFoto(foto),
@@ -351,11 +354,34 @@ async function giornale(data = oggi()) {
     }, 'v'));
 }
 
+// ---------------------------------------------------------------- punti di arresto: getto, disarmo, montaggio e rinterro aspettano l'ok del Direttore dei Lavori
+// L'ok si dà in ufficio e arriva col pacchetto. Una lista rifatta dopo l'ultimo pacchetto torna in attesa.
+const maiuscola = (t) => t[0].toUpperCase() + t.slice(1), codiciDi = (e) => (e ? (e.v || []).map((x) => String(x[0])).concat(e.ac || []) : []);
+const rifatta = (id, g) => R.some((r) => r.tipo === 'lista' && r.lista === id && (r.guid[0] || '') === (g || '') && Date.parse(r.creato) > Date.parse(C.man.creato));
+const okDi = (id, g) => (rifatta(id, g) ? { stato: 'attesa', nuova: true } : (C.dati.arresti || []).find((x) => x.lista === id && (x.guid || '') === (g || '')) || null);
+const inUso = (l) => (C.dati.arresti || []).some((x) => x.lista === l.id) || R.some((r) => r.tipo === 'lista' && r.lista === l.id);
+function fraseOk(l, x) {
+  if (!x) return `Prima di procedere con ${l.arresto} serve l'ok del Direttore dei Lavori.`;
+  if (x.stato === 'ok') return `Ok del Direttore dei Lavori del ${itData(x.data)}: si può procedere con ${l.arresto}.${x.testo ? ' ' + x.testo : ''}`;
+  if (x.stato === 'no') return `Fermo ${l.arresto}, deciso il ${itData(x.data)}: ${x.testo}`;
+  return `${maiuscola(l.arresto)} aspetta l'ok del Direttore dei Lavori${x.nuova ? ': la lista va mandata in ufficio.' : '.'}`;
+}
+const cartello = (l, x) => el('div', { class: 'okdl ' + (x?.stato || 'attesa'), text: fraseOk(l, x) });
+const mancaOk = (guid) => (C.dati.liste || []).filter((l) => l.ferma?.length && inUso(l)).flatMap((l) => { const g = guid.find((y) => codiciDi(C.dati.elementi[y]).some((v) => l.ferma.includes(v)) && okDi(l.id, y)?.stato !== 'ok'); return g ? [[l, okDi(l.id, g)]] : []; });
+function dalProgetto(g) { const p = C.dati.elementi[g]?.prg; return p?.length ? el('details', { class: 'box prg' }, el('summary', { text: 'Dal progetto' }), ...p.map(([k, v]) => riga(k, v))) : null; }
+const arrestiVivi = () => (C.dati.arresti || []).filter((x) => !rifatta(x.lista, x.guid)).concat([...new Map(R.filter((r) => r.tipo === 'lista' && rifatta(r.lista, r.guid[0]) && listaDi(r.lista)?.arresto).map((r) => [r.lista + (r.guid[0] || ''), { lista: r.lista, guid: r.guid[0] || '', elemento: r.guid[0] ? nomeEl(r.guid[0]) : '', stato: 'attesa', nuova: true }])).values()]);
+const listaDi = (id) => (C.dati.liste || []).find((l) => l.id === id);
+const sottoArresti = () => { const A = arrestiVivi(), n = (s) => A.filter((x) => x.stato === s).length; return [n('no') && quanti(n('no'), 'fermo', 'fermi'), n('attesa') && `${n('attesa')} in attesa`, n('ok') && `${n('ok')} con l'ok`].filter(Boolean).join(', '); };
+function elencoArresti() {
+  const peso = { no: 0, attesa: 1, ok: 2 }, A = arrestiVivi().filter((x) => listaDi(x.lista)?.arresto).sort((a, b) => peso[a.stato] - peso[b.stato]);
+  schermata('Ok della Direzione Lavori', C.man.nome, ...A.map((x) => el('div', { class: 'box' }, el('b', { text: `${maiuscola(listaDi(x.lista).arresto)} · ${x.elemento ? bello(x.elemento) : 'generale'}` }), cartello(listaDi(x.lista), x), x.guid && C.dati.elementi[x.guid] ? bottone('Vedi nel modello', async () => { await modello('controlla'); if (!mostraElemento(x.guid)) scegliLista([x.guid]); }) : null)));
+}
+
 // ---------------------------------------------------------------- liste di spunta
 function scegliLista(guid) {
   const L = C.dati.liste || [], g = guid?.[0], e = g && C.dati.elementi[g], classe = g && V.tuttiEl().find((x) => x.guid === g)?.classe.replace(/StandardCase$/, ''), voci = e ? (e.v || []).map((x) => x[0]).concat(e.ac || []) : [];
   const adatte = g ? L.filter((l) => (!l.classi?.length && !l.voci?.length) || l.classi?.includes(classe) || l.voci?.some((v) => voci.includes(String(v)))) : L;
-  $('foglio').replaceChildren(capo(g ? nomeEl(g) : 'Senza elemento', adatte.length ? 'Quale lista?' : 'Nessuna lista per questo elemento'), ...adatte.map((l) => el('button', { class: 'voce', onclick: () => lista(l, g) }, el('span', {}, el('b', { text: l.titolo }), el('small', { text: quanti(l.punti.length, 'punto', 'punti') })), el('i', { text: '›' })))); $('foglio').scrollTop = 0;
+  $('foglio').replaceChildren(capo(g ? nomeEl(g) : 'Senza elemento', adatte.length ? 'Quale lista?' : 'Nessuna lista per questo elemento'), ...adatte.map((l) => el('button', { class: 'voce', onclick: () => lista(l, g) }, el('span', {}, el('b', { text: l.titolo }), el('small', { text: quanti(l.punti.length, 'punto', 'punti') }), l.arresto ? cartello(l, okDi(l.id, g)) : null), el('i', { text: '›' })))); $('foglio').scrollTop = 0;
 }
 async function lista(l, g) {
   const chiave = `lista:${l.id}:${g || ''}`, d = structuredClone(await bozza(chiave, { r: {} })), salva = () => tieni(chiave, d), nome = campoNome(); V?.seleziona(null);
@@ -370,12 +396,12 @@ async function lista(l, g) {
     const val = p.tipo === 'valore' ? el('label', { class: 'c' }, `Valore misurato${p.um ? ` (${p.um})` : ''}${lim ? `, accettato ${lim}` : ''}`, el('input', { type: 'number', inputmode: 'decimal', step: 'any', value: x.valore, oninput: (ev) => { x.valore = ev.target.value === '' ? '' : +ev.target.value; if (x.valore !== '' && (p.min != null || p.max != null)) segna((p.min != null && x.valore < p.min) || (p.max != null && x.valore > p.max) ? 'no' : 'si'); else { salva(); conta(); } } })) : null;
     return el('div', { class: 'box' }, el('b', { text: `${i + 1}. ${p.testo}` }), val, q, note, p.foto_obbligatoria ? el('p', { text: 'Qui serve una foto.' }) : null, campoFoto(x.foto, () => { salva(); conta(); }));
   });
-  schermata(l.titolo, g ? nomeEl(g) : 'Senza elemento', punti, stato, nome.riga, bottone('Salva la lista', async (ev) => {
+  schermata(l.titolo, g ? nomeEl(g) : 'Senza elemento', l.arresto ? cartello(l, okDi(l.id, g)) : null, g ? dalProgetto(g) : null, punti, stato, nome.riga, bottone('Salva la lista', async (ev) => {
     const muti = l.punti.filter((p) => di(p).esito === 'no' && !di(p).testo.trim() && !di(p).foto.length); if (muti.length) { avvisa(`Punto ${l.punti.indexOf(muti[0]) + 1}: scrivi che cosa non va o aggiungi una foto.`); return; }
     if (l.punti.every((p) => !di(p).esito)) { avvisa('Rispondi almeno a un punto.'); return; }
     if (!nomeUtente() && !nome.prendi()) return; ev.target.disabled = true; const foto = [];
     const risposte = l.punti.filter((p) => di(p).esito).map((p) => { const x = di(p), n = x.foto.map((f) => foto.push(f) - 1); return { punto: p.id, esito: x.esito, ...(p.tipo === 'valore' ? { valore: x.valore === '' ? null : x.valore } : {}), testo: x.testo.trim(), foto: n }; }), no = risposte.filter((r) => r.esito === 'no').length;
-    if (await salvaRilievo({ tipo: 'lista', lista: l.id, versione: l.versione, guid: g ? [g] : [], elemento: `${l.titolo}${g ? ' · ' + nomeEl(g) : ''}`, piano: C.dati.elementi[g]?.l || '', data: oggi(), risposte, completa: !l.punti.some(manca), foto })) { await buttaBozza(chiave); await casa(); avvisa(no ? `Lista salvata: ${quanti(no, 'punto non va', 'punti non vanno')}, in ufficio lo vedranno` : 'Lista salvata sul telefono', 5000); } else ev.target.disabled = false;
+    if (await salvaRilievo({ tipo: 'lista', lista: l.id, versione: l.versione, guid: g ? [g] : [], elemento: `${l.titolo}${g ? ' · ' + nomeEl(g) : ''}`, piano: C.dati.elementi[g]?.l || '', data: oggi(), risposte, completa: !l.punti.some(manca), foto })) { await buttaBozza(chiave); await casa(); avvisa(no ? `Lista salvata: ${quanti(no, 'punto non va', 'punti non vanno')}, in ufficio lo vedranno` : l.arresto ? `Lista salvata. ${maiuscola(l.arresto)} aspetta l'ok del Direttore dei Lavori` : 'Lista salvata sul telefono', 5000); } else ev.target.disabled = false;
   }, 'v')); conta(); $('indietro').onclick = () => modello('controlla');
 }
 
@@ -405,9 +431,10 @@ async function fileRilievi(l) {
     const { cantiere, stato, foto, ...x } = r, F = [];
     for (const [i, f] of foto.entries()) { const b = await f.blob.arrayBuffer(), nome = `foto/${r.id}_${i + 1}.jpg`; zip.file(nome, b); F.push({ file: nome, sha256: await esa(b), presa: f.presa }); }
     if (x.risposte) x.risposte = x.risposte.map((q) => ({ ...q, foto: q.foto.map((i) => F[i].file) }));
+    for (const k of ['punti', 'piante']) if (x[k]) x[k] = x[k].map((q) => ({ ...q, foto: F[q.foto].file, ...(q.modello != null ? { modello: F[q.modello].file } : {}) }));
     rilievi.push({ ...x, foto: F });
   }
-  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.4', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.5.0', scritto: iso(), rilievi }, null, 1));
+  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.5', cantiere: C.id, nome: C.man.nome, pacchetto: C.man.creato, modello: { nome: C.man.modello.origine, sha256: C.man.modello.origine_sha256 }, app: '0.6.0', scritto: iso(), rilievi }, null, 1));
   const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(C.k), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
   const t = iso(); return new File([testoB('PVR1'), iv, ct], `Rilievi_${C.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
 }
