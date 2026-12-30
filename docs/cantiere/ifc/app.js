@@ -1749,6 +1749,7 @@ function ravviva(ms = 600, ombre = false) { if (ombre) ombreFino = performance.n
 for (const n of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'touchmove', 'keydown', 'click', 'resize']) addEventListener(n, () => ravviva(600, n === 'pointerup' || n === 'click'), { capture: true, passive: true });
 new ResizeObserver(() => ravviva()).observe(renderer.domElement.parentElement);
 function daDisegnare(t) {
+  if (window.frameElement && !window.frameElement.getClientRects().length) return false;      // schermata del modello chiusa: niente disegno, la batteria dura di più
   const c = camera.matrixWorld.elements, v = [c[0], c[1], c[4], c[5], c[6], c[8], c[9], c[12], c[13], c[14], camera.zoom, renderer.domElement.width, renderer.domElement.height].map((x) => x.toFixed(4)).join();
   const si = v !== vistaPrec || performance.now() < vivoFino || t - tDisegno > 500 || t < tDisegno; const fermo = t - tDisegno > 500; vistaPrec = v; if (si) { tDisegno = t; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = fermo && t - tOmbre > 2000 || performance.now() < ombreFino && t - tOmbre > 150; if (renderer.shadowMap.needsUpdate) tOmbre = t; } return si;
 }
