@@ -1,4 +1,4 @@
-// Guida dell'app di cantiere 0.7.0 (30/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
+// Guida dell'app di cantiere 0.7.1 (30/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
 // Gli stessi testi fanno il manuale in PDF. `film` lo scrive il montaggio: durata, peso e inizio dei capitoli.
 'use strict';
 window.GUIDA = {
@@ -15,13 +15,13 @@ window.GUIDA = {
     { id: 'controlla', titolo: 'Controllare con la lista', img: 'lista',
       passi: ['Tocca Controlla e poi l\'elemento: compaiono le liste adatte.', 'Rispondi punto per punto: Sì, No o Non serve. Dove si misura, scrivi il valore: se è fuori limite il No si segna da solo.', 'Se rispondi No, scrivi che cosa non va o fai una foto. Poi tocca «Salva la lista».'],
       note: ['Puoi interrompere e riprendere: le risposte restano.', 'Il pulsante Controlla c\'è solo se l\'ufficio ha messo delle liste nel cantiere.'] },
-    { id: 'strutture', titolo: 'Scavi, getti e montaggi: aspettare l\'ok', img: 'strutture', nofilm: true,
+    { id: 'strutture', titolo: 'Scavi, getti e montaggi: aspettare l\'ok', img: 'strutture',
       passi: ['Prima di gettare, disarmare, montare o rinterrare tocca Controlla, poi l\'elemento e la sua lista. Le liste sono in ordine di lavoro.', 'Apri «Dal progetto»: trovi materiale, sezione e misure scritti nel modello.', 'Compila la lista con le foto e mandala in ufficio.', 'Aspetta l\'ok del Direttore dei Lavori. Arriva quando l\'ufficio manda il cantiere aggiornato: tocca «C\'è un aggiornamento».', 'In «Ok della Direzione Lavori» vedi che cosa può partire (verde), che cosa aspetta (giallo) e che cosa è fermo, con il motivo (rosso).'],
       note: ['L\'app non avvisa nessuno da sola: se il getto è vicino, telefona al Direttore dei Lavori.', 'Se rifai la lista, l\'ok va chiesto di nuovo.', 'Tolleranze, giorni di stagionatura e prove di compattazione sono quelli del progetto e del capitolato.'] },
-    { id: 'sicurezza', titolo: 'Fare l\'ispezione di sicurezza', img: 'sicurezza', nofilm: true,
+    { id: 'sicurezza', titolo: 'Fare l\'ispezione di sicurezza', img: 'sicurezza',
       passi: ['Tocca Sicurezza e poi «Fai l\'ispezione». Trovi solo i punti che servono ai lavori in corso.', 'Rispondi Sì, No o Non serve. Se in cantiere si fa altro, in fondo aggiungi i suoi punti.', 'Con un No scrivi che cosa non va, fai una foto e indica chi lo risolve ed entro quando.', 'Tocca «Salva l\'ispezione» e poi «Manda in ufficio».'],
       note: ['Se c\'è pericolo immediato, prima fai allontanare le persone e avvisa il coordinatore. L\'app non avvisa nessuno da sola.', 'Per un pericolo visto fuori dall\'ispezione usa «Segnala un problema».', 'In «Assegnati a me» trovi i problemi col tuo nome. Quando ne hai sistemato uno tocca «È stato risolto» e fai la foto: lo chiude il coordinatore, dopo averlo visto.', 'Puoi interrompere e riprendere: le risposte restano.'] },
-    { id: 'giro', titolo: 'Fare il giro con le foto', img: 'giro', nofilm: true,
+    { id: 'giro', titolo: 'Fare il giro con le foto', img: 'giro',
       passi: ['Tocca «Giro con foto», scegli il piano e tocca la pianta dove sei.', 'Scatta una foto, oppure scegli quella della tua fotocamera a 360° dopo averla salvata sul telefono.', 'Tocca un punto che riconosci nella foto e poi lo stesso punto nel modello: la foto si gira da sola.', 'Trascina la riga e confronta. Per ogni elemento puoi dire Come da modello, Diverso o Non ancora fatto.', 'Continua sulla pianta con il punto seguente. Alla fine tocca «Finisci il giro» e poi «Manda in ufficio».'],
       note: ['I punti grigi sono dell\'ultimo giro: se ne tocchi uno, in ufficio si confrontano le due date.', 'La foto normale mostra solo una parte, quella a 360° tutto intorno. Vanno bene tutte e due.', 'Il giudizio lo dai tu: l\'app non riconosce gli elementi e non misura dalle foto.', 'Con molte foto a 360° il file è grande: se l\'e-mail lo rifiuta, fai giri più corti.'] },
     { id: 'giornale', titolo: 'Scrivere il giornale', img: 'giornale',
@@ -34,5 +34,5 @@ window.GUIDA = {
       passi: ['Quando torna la rete, nella prima schermata tocca «Manda in ufficio».', 'Tocca «Scegli come mandarlo» e scegli e-mail o messaggio. Parte un solo file con tutto dentro.', 'Quando l\'hai spedito, tocca «Sì, mandato».'],
       note: ['Se al posto di «Scegli come mandarlo» trovi «Salva il file», il file va fra i download: allegalo tu a un\'e-mail.', 'Il file è cifrato: si apre solo con PVM, in ufficio.', 'Quello che mandi è una proposta: in contabilità entra quando il direttore dei lavori lo conferma.', 'Se hai sbagliato, tocca Rivedi e togli il rilievo prima di mandarlo.'] },
   ],
-  film: {"alto": {"file": "film_telefono.mp4", "durata": 338, "mb": 13.3, "capitoli": [0.0, 52.1, 129.8, 171.3, 207.1, 241.3, 301.0]}, "largo": {"file": "film.mp4", "durata": 340, "mb": 9.0, "capitoli": [0.0, 52.1, 126.0, 167.5, 203.3, 237.7, 295.0]}},
+  film: {"alto": {"file": "film_telefono.mp4", "durata": 477, "mb": 20.5, "capitoli": [0.0, 56.8, 134.3, 174.5, 210.4, 258.6, 299.8, 344.4, 378.3, 437.5]}, "largo": {"file": "film.mp4", "durata": 479, "mb": 13.6, "capitoli": [0.0, 56.8, 131.4, 171.7, 207.7, 255.8, 297.4, 341.9, 376.7, 432.1]}},
 };
