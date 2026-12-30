@@ -1,4 +1,4 @@
-// Guida dell'app di cantiere 0.7.1 (30/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
+// Guida dell'app di cantiere 0.8.0 (30/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
 // Gli stessi testi fanno il manuale in PDF. `film` lo scrive il montaggio: durata, peso e inizio dei capitoli.
 'use strict';
 window.GUIDA = {
@@ -33,6 +33,9 @@ window.GUIDA = {
     { id: 'manda', titolo: 'Mandare i rilievi in ufficio', img: 'manda',
       passi: ['Quando torna la rete, nella prima schermata tocca «Manda in ufficio».', 'Tocca «Scegli come mandarlo» e scegli e-mail o messaggio. Parte un solo file con tutto dentro.', 'Quando l\'hai spedito, tocca «Sì, mandato».'],
       note: ['Se al posto di «Scegli come mandarlo» trovi «Salva il file», il file va fra i download: allegalo tu a un\'e-mail.', 'Il file è cifrato: si apre solo con PVM, in ufficio.', 'Quello che mandi è una proposta: in contabilità entra quando il direttore dei lavori lo conferma.', 'Se hai sbagliato, tocca Rivedi e togli il rilievo prima di mandarlo.'] },
+    { id: 'sincro', titolo: 'Lasciare che si sincronizzi da solo', img: 'sincro', nofilm: true,
+      passi: ['Se l\'ufficio ti ha dato il codice della tua impresa, in cima alla prima schermata trovi lo stato degli scambi.', 'Lavora come sempre: un minuto dopo averlo salvato, il rilievo parte da solo. Senza rete aspetta sul telefono e parte quando torna.', 'Quello che cambia in ufficio arriva da solo: toccando lo stato leggi che cosa è arrivato e che cosa hai mandato oggi.', 'Se hai fretta, apri lo stato e tocca «Sincronizza ora».'],
+      note: ['Gli scambi avvengono con l\'app aperta. Prima di mettere via il telefono, controlla che ci sia scritto «tutto aggiornato».', 'Vedi solo quello che riguarda la tua impresa, più i pericoli gravi di tutto il cantiere.', 'Il codice è della tua impresa: non girarlo ad altri. L\'ufficio lo può togliere; in quel caso leggi «scollegato» e puoi ancora mandare i rilievi come file.', 'L\'app non avvisa nessuno da sola: per le cose urgenti telefona.'] },
   ],
   film: {"alto": {"file": "film_telefono.mp4", "durata": 477, "mb": 20.5, "capitoli": [0.0, 56.8, 134.3, 174.5, 210.4, 258.6, 299.8, 344.4, 378.3, 437.5]}, "largo": {"file": "film.mp4", "durata": 479, "mb": 13.6, "capitoli": [0.0, 56.8, 131.4, 171.7, 207.7, 255.8, 297.4, 341.9, 376.7, 432.1]}},
 };
