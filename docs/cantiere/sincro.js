@@ -1,4 +1,4 @@
-// Sincronizzazione dell'app di cantiere (0.9.0, 31/12/2026): quando c'è rete i rilievi partono e il cantiere si aggiorna da solo.
+// Sincronizzazione dell'app di cantiere (0.11.0, 31/12/2026): quando c'è rete i rilievi partono e il cantiere si aggiorna da solo.
 // Vale solo per i cantieri collegati dall'ufficio con un codice per impresa (link con &t=). Gli altri mandano il file a mano, come prima.
 // Il punto di raccolta riceve file già cifrati e non li può leggere. Un rilievo rimandato due volte ha lo stesso id: in ufficio entra una volta sola.
 'use strict';
@@ -29,6 +29,8 @@ const SYNC = (() => {
     for (const x of b.dati.arresti || []) if (x.stato !== 'attesa' && arr.get(x.lista + x.guid) !== x.stato) L.push(`${x.stato === 'ok' ? 'Ok dato' : 'Fermo'}: ${bello(x.elemento || '')}`);
     const esi = new Map((a?.dati.hseq?.esiti || []).map((x) => [x.id, x.stato + x.risposta])), miei = new Set(R.filter((r) => r.tipo === 'evento').map((r) => r.id));
     for (const x of b.dati.hseq?.esiti || []) if (miei.has(x.id) && x.stato !== 'arrivata' && esi.get(x.id) !== x.stato + x.risposta) L.push(`Risposta alla tua segnalazione: ${breve(x.risposta || x.stato, 70)}`);
+    const per = new Map((a?.dati.hseq?.permessi?.lista || []).map((x) => [x.id, x.stato])), io = (b.man.impresa || '').toLowerCase();
+    for (const x of b.dati.hseq?.permessi?.lista || []) if ((R.some((r) => r.id === x.id) || (io && x.impresa.toLowerCase() === io)) && per.get(x.id) !== x.stato && x.stato !== 'chiuso') L.push(`${x.stato === 'ok' ? 'Ok al permesso' : 'Non si fa, permesso'} n. ${x.n}: ${PER.tipo(x.tipo).nome.toLowerCase()}, ${itData(x.data)} ${x.dalle}-${x.alle}`);
     if (a && a.man.modello.origine_sha256 !== b.man.modello.origine_sha256) L.push('Modello nuovo');
     return L;
   }
@@ -60,6 +62,8 @@ const SYNC = (() => {
       .then(async (n) => { corso = null; if (prossimo && inCasa()) await casa(); else mostra(); if (ripeti) { ripeti = false; return vai(true); } return n; });
     mostra(); return corso;
   }
+  // indirizzo per gli avvisi, o vuoto per spegnerli: parte cifrato come un rilievo e resta nell'archivio delle chiavi dell'ufficio
+  const avvisi = async (indirizzo) => { await raccolta(C, 'PUT', 'rilievi/' + nomeFile(), await fileRilievi([{ id: crypto.randomUUID(), tipo: 'avvisi', creato: iso(), autore: '', foto: [], telefono: telefono(), indirizzo }])); };
   const inCasa = () => !modo && !$('corpo').hidden && $('titolo').textContent === C.man.nome;
   // il pacchetto nuovo si usa tornando alla prima schermata, mai a metà di un lavoro
   function adotta() { if (prossimo && prossimo.id === C.id) { C = prossimo; document.title = C.man.nome; telaio?.remove(); telaio = V = null; } prossimo = null; }
@@ -83,10 +87,11 @@ const SYNC = (() => {
       el('div', { class: 'box' }, el('b', { text: `Mandati oggi: ${o.length}` }), el('p', { text: conta || 'Niente, per ora.' })),
       d.arrivati?.length ? el('div', { class: 'box' }, el('b', { text: `Arrivati dall'ufficio ${quando(d.arrivatiIl)}` }), d.arrivati.slice(0, 12).map((t) => el('p', { text: t }))) : null,
       gr ? el('div', { class: 'box' }, el('b', { text: 'Troppo grande per partire da solo' }), el('p', { text: `${quanti(gr, 'rilievo va mandato', 'rilievi vanno mandati')} come file.` })) : null,
-      tolto() ? null : bottone('Sincronizza ora', () => vai(true), 'v'), R.length ? bottone('I miei rilievi', elencoRilievi) : null, m.length ? bottone('Manda come file', manda) : null);
+      tolto() ? null : bottone('Sincronizza ora', () => vai(true), 'v'), R.length ? bottone('I miei rilievi', elencoRilievi) : null, m.length ? bottone('Manda come file', manda) : null, AVV.riquadro(schermo));
   }
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data === 'novita') vai(true); });      // avviso arrivato con l'app davanti: si aggiorna subito
   addEventListener('online', () => { rete = true; vai(true); }); addEventListener('offline', () => mostra());
   document.addEventListener('visibilitychange', () => vai(document.hidden));      // lasciando l'app parte anche l'ultimo rilievo
   setInterval(() => { if (document.hidden || !attivo()) return; const d = diario(); if (daMandare().some((r) => !r.pesante && Date.now() - Date.parse(r.creato) > ATTESA) || !d.quando || Date.now() - Date.parse(d.quando) > OGNI) vai(); }, 20000);
-  return { attivo, tolto, vai, adotta, riquadro, schermo, raccolta };
+  return { attivo, tolto, vai, adotta, riquadro, schermo, raccolta, avvisi };
 })();

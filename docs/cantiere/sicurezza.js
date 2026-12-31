@@ -31,7 +31,7 @@ const SIC = {
 function sicurezza(tutti) {
   const io = SIC.problemi().filter((x) => SIC.mio(x)), solo = tutti === undefined ? io.length > 0 : !tutti, L = (solo ? io : SIC.problemi()).sort((a, b) => ORDINE[a.stato] - ORDINE[b.stato] || (b.gravita === 'grave') - (a.gravita === 'grave') || (a.scadenza || '9').localeCompare(b.scadenza || '9'));
   const scelta = nomeUtente() ? el('div', { class: 'pq' }, [['Assegnati a me', true], ['Tutti', false]].map(([t, v]) => el('button', { text: t, 'aria-pressed': String(v === solo), onclick: () => sicurezza(!v) }))) : null;
-  schermata('Sicurezza', SIC.sotto().split(' · ')[0], grande('s', 'Fai l\'ispezione', 'solo i punti che servono oggi', () => ispezione()), grande('w', 'Segnala un problema', 'qualcosa di pericoloso visto adesso', () => pericolo()),
+  schermata('Sicurezza', SIC.sotto().split(' · ')[0], grande('s', 'Fai l\'ispezione', 'solo i punti che servono oggi', () => ispezione()), grande('w', 'Segnala un problema', 'qualcosa di pericoloso visto adesso', () => pericolo()), AUD.D().length ? grande('w', MAC.t('Audit alle imprese'), AUD.sotto(), auditi) : null,
     el('h2', { text: 'Problemi' }), scelta, L.length ? L.map(schedaProblema) : el('p', { text: solo ? 'Nessun problema assegnato a te.' : 'Nessun problema aperto.' }));
 }
 const ORDINE = { aperto: 0, risolto: 1, chiuso: 2 };
@@ -58,28 +58,28 @@ function risolto(x) {
 
 // ---- modulo del problema: lo stesso per un «No» dell'ispezione e per un problema visto fuori. p e foto stanno in una bozza: si può uscire e tornare
 const problemaVuoto = () => ({ testo: '', a_carico: C.dati.imprese?.[0] || '', responsabile: '', scadenza: SIC.piu(oggi(), 1), gravita: 'normale', guid: [], elemento: '', piano: '' });
-function moduloProblema({ titolo, sotto, p, foto, salva, indietro, fatto, serveFoto }) {
-  const io = () => moduloProblema({ titolo, sotto, p, foto, salva, indietro, fatto, serveFoto }), nome = campoNome();
-  const testo = el('textarea', { value: p.testo, placeholder: 'Due parole, per chi deve risolverlo', oninput: (ev) => { p.testo = ev.target.value; salva(); } }), chi = campoImpresa(p.a_carico);
+function moduloProblema({ titolo, sotto, p, foto, salva, indietro, fatto, serveFoto, t: tr = (x) => x }) {
+  const io = () => moduloProblema({ titolo, sotto, p, foto, salva, indietro, fatto, serveFoto, t: tr }), nome = campoNome();
+  const testo = el('textarea', { value: p.testo, placeholder: tr('Due parole, per chi deve risolverlo'), oninput: (ev) => { p.testo = ev.target.value; salva(); } }), chi = campoImpresa(p.a_carico);
   if (chi.tagName === 'SELECT') p.a_carico = chi.value;
   const persone = () => (SIC.d().responsabili || []).filter((r) => !p.a_carico || r.impresa === p.a_carico), dl = el('datalist', { id: 'persone' }), riempi = () => dl.replaceChildren(...persone().map((r) => el('option', { value: r.nome })));
-  const resp = el('input', { value: p.responsabile, list: 'persone', autocomplete: 'off', placeholder: 'Nome e cognome', oninput: (ev) => { p.responsabile = ev.target.value; salva(); } });
+  const resp = el('input', { value: p.responsabile, list: 'persone', autocomplete: 'off', placeholder: tr('Nome e cognome'), oninput: (ev) => { p.responsabile = ev.target.value; salva(); } });
   chi.oninput = () => { const una = persone(); if (una.some((r) => r.nome === p.responsabile)) p.responsabile = resp.value = ''; p.a_carico = chi.value; riempi(); salva(); }; riempi();
-  const data = el('input', { type: 'date', min: oggi(), value: p.scadenza, 'aria-label': 'Altra data', onchange: (ev) => entro(ev.target.value) });
-  const giorni = [['Oggi', 0], ['Domani', 1], ['7 giorni', 7]].map(([t, n]) => el('button', { text: t, 'data-g': SIC.piu(oggi(), n), onclick: () => entro(SIC.piu(oggi(), n)) }));
+  const data = el('input', { type: 'date', min: oggi(), value: p.scadenza, 'aria-label': tr('Altra data'), onchange: (ev) => entro(ev.target.value) });
+  const giorni = [['Oggi', 0], ['Domani', 1], ['7 giorni', 7]].map(([t, n]) => el('button', { text: tr(t), 'data-g': SIC.piu(oggi(), n), onclick: () => entro(SIC.piu(oggi(), n)) }));
   const entro = (d) => { p.scadenza = data.value = d; giorni.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.g === d))); salva(); };
-  const avv = el('div', { class: 'avv', text: 'Se il pericolo è immediato, fai allontanare subito le persone e avvisa il coordinatore. La sospensione della lavorazione la decide e la firma lui: in ufficio il testo si prepara da solo.' });
-  const grav = [['normale', 'Da sistemare'], ['grave', 'Pericolo grave']].map(([k, t]) => el('button', { text: t, 'data-k': k, onclick: () => { p.gravita = k; if (k === 'grave') entro(oggi()); gradi(); salva(); } }));
+  const avv = el('div', { class: 'avv', text: tr('Se il pericolo è immediato, fai allontanare subito le persone e avvisa il coordinatore. La sospensione della lavorazione la decide e la firma lui: in ufficio il testo si prepara da solo.') });
+  const grav = [['normale', 'Da sistemare'], ['grave', 'Pericolo grave']].map(([k, t]) => el('button', { text: tr(t), 'data-k': k, onclick: () => { p.gravita = k; if (k === 'grave') entro(oggi()); gradi(); salva(); } }));
   const gradi = () => { grav.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === p.gravita))); avv.hidden = p.gravita !== 'grave'; };
-  const g = p.guid[0];
-  schermata(titolo, sotto, el('label', { class: 'c', style: 'margin-top:0' }, 'Che cosa non va', testo), serveFoto ? el('p', { text: 'Qui serve una foto.' }) : null, campoFoto(foto, salva),
-    g ? el('div', { class: 'box', style: 'margin-top:12px' }, el('b', { text: p.elemento }), p.piano ? el('p', { text: p.piano }) : null, el('div', { class: 'due' }, bottone('Cambia elemento', () => scegliNelModello(p, salva, io)), bottone('Togli', () => { Object.assign(p, { guid: [], elemento: '', piano: '' }); salva(); io(); }))) : bottone('Indica dove, sul modello', () => scegliNelModello(p, salva, io)),
-    el('label', { class: 'c' }, 'Impresa', chi), el('label', { class: 'c' }, 'Chi lo risolve', resp, dl), el('div', { class: 'c' }, el('h3', { text: 'Da risolvere entro' }), el('div', { class: 'pq' }, giorni), data), el('h3', { text: 'Gravità' }), el('div', { class: 'pq g' }, grav), avv, nome.riga,
-    bottone('Salva il problema', async (ev) => {
-      if (!p.testo.trim() && !foto.length) { avvisa('Scrivi che cosa non va o fai una foto.'); return; }
-      if (!p.a_carico.trim()) { avvisa('Scegli l\'impresa.'); return; }
-      if (!p.responsabile.trim()) { avvisa('Scrivi il nome di chi lo risolve.'); resp.focus(); return; }
-      if (!p.scadenza || p.scadenza < oggi()) { avvisa('Scegli entro quando va risolto.'); return; }
+  const g = p.guid[0], fo = campoFoto(foto, salva); fo.querySelector('.b').textContent = tr('Aggiungi una foto');
+  schermata(titolo, sotto, el('label', { class: 'c', style: 'margin-top:0' }, tr('Che cosa non va'), testo), serveFoto ? el('p', { text: tr('Qui serve una foto.') }) : null, fo,
+    g ? el('div', { class: 'box', style: 'margin-top:12px' }, el('b', { text: p.elemento }), p.piano ? el('p', { text: p.piano }) : null, el('div', { class: 'due' }, bottone(tr('Cambia elemento'), () => scegliNelModello(p, salva, io)), bottone(tr('Togli'), () => { Object.assign(p, { guid: [], elemento: '', piano: '' }); salva(); io(); }))) : bottone(tr('Indica dove, sul modello'), () => scegliNelModello(p, salva, io)),
+    el('label', { class: 'c' }, tr('Impresa'), chi), el('label', { class: 'c' }, tr('Chi lo risolve'), resp, dl), el('div', { class: 'c' }, el('h3', { text: tr('Da risolvere entro') }), el('div', { class: 'pq' }, giorni), data), el('h3', { text: tr('Gravità') }), el('div', { class: 'pq g' }, grav), avv, nome.riga,
+    bottone(tr('Salva il problema'), async (ev) => {
+      if (!p.testo.trim() && !foto.length) { avvisa(tr('Scrivi che cosa non va o fai una foto.')); return; }
+      if (!p.a_carico.trim()) { avvisa(tr('Scegli l\'impresa.')); return; }
+      if (!p.responsabile.trim()) { avvisa(tr('Scrivi il nome di chi lo risolve.')); resp.focus(); return; }
+      if (!p.scadenza || p.scadenza < oggi()) { avvisa(tr('Scegli entro quando va risolto.')); return; }
       if (!nomeUtente() && !nome.prendi()) return;
       ev.target.disabled = true; const r = { nome: p.responsabile.trim(), impresa: p.a_carico }, l = SIC.d().responsabili ??= [];
       if (!l.some((y) => y.nome === r.nome && y.impresa === r.impresa)) { l.push(r); DB.metti('cantieri', C).catch(() => {}); }       // la prossima volta si sceglie dall'elenco
@@ -113,7 +113,7 @@ async function ispezione() {
     const conta = () => { const n = punti().filter(manca).length, t = punti().length; stato.textContent = n ? `${n === 1 ? 'Manca' : 'Mancano'} ${quanti(n, 'punto', 'punti')} su ${t}` : 'Ispezione completa'; $('sotto').textContent = `${itData(oggi())} · ${t - n} punti su ${t}`; };
     const scheda = (p) => {
       const x = di(p), pr = el('div'), foto = el('div'); i++;
-      const problema = () => moduloProblema({ titolo: 'Problema di sicurezza', sotto: p.testo, p: x.problema, foto: x.foto, salva, serveFoto: p.foto_obbligatoria, indietro: () => { if (!x.problema.fatto) { x.esito = ''; } salva(); mostra(p.id); }, fatto() { salva(); mostra(p.id); } });
+      const problema = () => moduloProblema({ titolo: 'Problema di sicurezza', sotto: p.testo, p: x.problema, foto: x.foto, salva, serveFoto: p.foto_obbligatoria, indietro: () => { if (!x.problema.fatto) { x.esito = ''; } salva(); mostra(p.id); }, async fatto() { salva(); await codaBozza; mostra(p.id); } });
       const q = el('div', { class: 'pq s' }, [['si', 'Sì'], ['no', 'No'], ['non_applicabile', 'Non serve']].map(([k, t]) => el('button', { text: t, 'data-k': k, onclick: () => { x.esito = k; if (k === 'no') { x.problema ??= problemaVuoto(); salva(); problema(); } else { salva(); segna(); } } })));
       const segna = () => {
         q.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.k === x.esito))); const c = x.problema;

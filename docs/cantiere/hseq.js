@@ -1,4 +1,4 @@
-// Segnala subito (0.9.0, 31/12/2026): infortunio, quasi infortunio, pericolo, ambiente o qualità, una cosa fatta bene. Tre tocchi: che cosa, la foto, Invia.
+// Segnala subito (0.11.0, 31/12/2026): infortunio, quasi infortunio, pericolo, ambiente o qualità, una cosa fatta bene. Tre tocchi: che cosa, la foto, Invia.
 // Si può mandare senza nome: il telefono toglie nome, ora e numero dell'apparecchio e usa un canale unico di tutto il cantiere, non quello dell'impresa.
 // Ciò che parte è una proposta: decide il coordinatore, e la sua risposta torna qui. Non sostituisce la telefonata ai soccorsi né le comunicazioni all'INAIL.
 'use strict';
@@ -48,26 +48,27 @@ function schedaEvento(r) {
     el('b', { text: t(HSE.nome(r.categoria)) }), r.testo ? el('p', { text: r.testo }) : null, r.elemento ? el('p', { text: r.elemento }) : null, e.risposta ? el('p', { class: 'risp', text: `«${e.risposta}»` }) : null);
 }
 
-async function segnalaEvento(cat) {
-  const t = HSE.t, chiave = 'evento-' + cat, d = structuredClone(await bozza(chiave, { p: { testo: '', guid: [], elemento: '', piano: '' }, foto: [], anonima: false })), salva = () => tieni(chiave, d);
+// da: arriva da una macchina, col titolo, il testo già iniziato e la schermata a cui tornare
+async function segnalaEvento(cat, da = null) {
+  const t = da ? MAC.t : HSE.t, torna = da?.indietro || segnalaSubito, chiave = da?.chiave || 'evento-' + cat, d = structuredClone(await bozza(chiave, { p: { testo: da?.testo || '', guid: [], elemento: '', piano: '' }, foto: [], anonima: false })), salva = () => tieni(chiave, d);
   const mostra = () => {
     const p = d.p, inf = cat === 'infortunio', nome = campoNome(), g = p.guid[0], rn = nome.riga || el('span', { hidden: true });
     const canale = SYNC.attivo() && !SYNC.tolto() && C.dati.anonimo, nota = el('p', { class: 'avv', hidden: !d.anonima, text: t(canale ? 'Partono solo la foto, le parole e il posto. Il canale è unico per tutto il cantiere: in ufficio non si vede il telefono né l\'impresa. In una squadra piccola qualcuno può capirlo lo stesso.' : 'Nel file non c\'è il tuo nome, ma chi lo riceve vede chi glielo manda.') });
     const sw = el('input', { type: 'checkbox', role: 'switch', onchange: () => { d.anonima = sw.checked; nota.hidden = !d.anonima; rn.hidden = d.anonima || !nome.riga; salva(); } }); sw.checked = d.anonima; rn.hidden = d.anonima || !nome.riga;
     const foto = campoFoto(d.foto, salva); foto.querySelector('.b').textContent = t('Scatta la foto'); foto.querySelector('.b').classList.add('scatta');
-    schermata(t(HSE.nome(cat)), C.man.nome,
+    schermata(t(da?.titolo || HSE.nome(cat)), C.man.nome,
       inf ? el('div', { class: 'box' }, el('a', { class: 'b link s112', href: 'tel:112', text: t('Chiama il 112') }), el('p', { text: t('Prima i soccorsi, poi il capocantiere. Non spostare chi è ferito, se non è in pericolo.') }), el('p', { text: t('Non scrivere nomi né che cosa si è fatto. Non fotografare la persona: solo il posto.') })) : null,
       foto, cat === 'pericolo' ? el('p', { class: 'avv', text: t('Se il pericolo è immediato, fai allontanare subito le persone e avvisa il capocantiere. L\'app non avvisa nessuno da sola.') }) : null,
       el('label', { class: 'c' }, t('Due parole, se servono'), el('textarea', { rows: 2, value: p.testo, placeholder: t('Facoltative'), oninput: (ev) => { p.testo = ev.target.value; salva(); } })),
       g ? el('div', { class: 'box', style: 'margin-top:12px' }, el('b', { text: p.elemento }), p.piano ? el('p', { text: p.piano }) : null, el('div', { class: 'due' }, bottone(t('Cambia posto'), () => scegliNelModello(p, salva, mostra)), bottone(t('Togli'), () => { Object.assign(p, { guid: [], elemento: '', piano: '' }); salva(); mostra(); }))) : bottone(`${t('Indica dove, sul modello')} (${t('facoltativo')})`, () => scegliNelModello(p, salva, mostra)),
       el('label', { class: 'sw' }, sw, el('span', { text: t('Invia senza il mio nome') })), nota, rn,
       bottone(t('Invia'), async (ev) => {
-        if (!d.foto.length && !p.testo.trim() && !inf) { avvisa(t('Fai una foto o scrivi due parole.')); return; }
+        if (!d.foto.length && p.testo.trim() === (da?.testo || '').trim() && !inf) { avvisa(t('Fai una foto o scrivi due parole.')); return; }
         if (!d.anonima && !nomeUtente() && !nome.prendi()) return; ev.target.disabled = true;
         if (!await salvaRilievo({ tipo: 'evento', categoria: cat, anonima: d.anonima, ...(d.anonima ? { autore: '' } : {}), guid: p.guid, elemento: p.elemento, piano: p.piano, data: oggi(), testo: p.testo.trim(), foto: d.foto })) { ev.target.disabled = false; return; }
         await buttaBozza(chiave); if (SYNC.attivo() && !SYNC.tolto()) SYNC.vai(true); segnalaSubito(); avvisa(`${t('Grazie')}. ${t(SYNC.attivo() && !SYNC.tolto() ? 'Parte da sola appena c\'è rete' : 'Pronta da mandare in ufficio')}`, 5000);
       }, 'v invia'));
-    $('indietro').onclick = segnalaSubito;
+    $('indietro').onclick = torna;
   };
   mostra();
 }
