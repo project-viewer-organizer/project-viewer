@@ -1,4 +1,4 @@
-// Guida dell'app di cantiere 0.8.0 (30/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
+// Guida dell'app di cantiere 0.9.0 (31/12/2026): filmato (si vede con la rete) e guida illustrata (resta sul telefono).
 // Gli stessi testi fanno il manuale in PDF. `film` lo scrive il montaggio: durata, peso e inizio dei capitoli.
 'use strict';
 window.GUIDA = {
@@ -9,6 +9,9 @@ window.GUIDA = {
     { id: 'misura', titolo: 'Misurare quello che è fatto', img: 'misura',
       passi: ['Tocca Misura, poi l\'elemento sul modello. Se non lo vedi, usa «Cerca nell\'elenco».', 'Scegli quanto è fatto in totale a oggi: 25, 50, 75, 100 % o un altro valore. La quantità la sa già il modello.', 'Controlla la data, aggiungi una foto se serve, e tocca «Salva la misura».'],
       note: ['La percentuale è il totale a oggi, non quello che hai fatto in giornata. Se ieri era il 50 % e oggi hai finito, segna 100 %.', 'I colori: bianco da fare, arancio in parte, verde fatto, azzurro a corpo, grigio senza una misura propria.', 'Per molti elementi uguali: nell\'elenco cerca o filtra, poi tocca «Misura insieme».', 'La voce a corpo ha una percentuale sola: vale per tutta la voce, non per il singolo elemento.'] },
+    { id: 'subito', titolo: 'Segnalare subito, in tre tocchi', img: 'subito', nofilm: true,
+      passi: ['Tocca «Segnala subito» e scegli che cosa è successo: qualcuno si è fatto male, per poco non succedeva, una situazione pericolosa, ambiente o qualità, una cosa fatta bene.', 'Scatta la foto del posto. Se serve, scrivi due parole e indica dove sul modello.', 'Tocca «Invia». Più tardi, in «Le mie segnalazioni», leggi la risposta dell\'ufficio.'],
+      note: ['Se qualcuno si è fatto male, prima chiama il 112. L\'app non avvisa nessuno da sola.', 'Con «Invia senza il mio nome» partono solo la foto, le parole e il posto. Se la squadra è piccola, qualcuno può capirlo lo stesso.', 'Non fotografare la persona ferita e non scrivere nomi o che cosa si è fatta.', 'Se in ufficio ti affidano un lavoro da fare, in cima trovi «Aspettano te»: toccalo, sistema e fai la foto.', 'Do you prefer English? Tap «English» under the five buttons.'] },
     { id: 'segnala', titolo: 'Segnalare un problema', img: 'segnala',
       passi: ['Tocca Segnala e poi l\'elemento. Se il problema non riguarda un elemento, tocca «Senza elemento».', 'Scegli: nota, difetto o non conformità.', 'Scrivi due parole o fai una foto. Per difetti e non conformità indica entro quando e a carico di chi.', 'Tocca «Salva la segnalazione».'],
       note: ['«Da chiudere» elenca i difetti ancora aperti. Quando uno è sistemato tocca «È stata riparata» e fai la foto: resta aperto finché in ufficio non lo verificano.', 'Le foto si riducono da sole e perdono la posizione GPS.'] },
