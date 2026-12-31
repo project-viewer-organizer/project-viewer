@@ -1,4 +1,4 @@
-// App di cantiere 0.8.0 (30/12/2026) - PVM-FEE-AI, programma privato.
+// App di cantiere 0.11.0 (31/12/2026) - PVM-FEE-AI, programma privato.
 // Il link contiene dove sta il pacchetto e la chiave (dopo il #, quindi il sito non li riceve mai). Il cantiere resta sul
 // dispositivo e si lavora senza rete; misure e segnalazioni tornano in ufficio come proposte, in un file cifrato.
 'use strict';
@@ -89,19 +89,23 @@ const quando = (x) => { const t = iso(new Date(x)), g = t.slice(0, 10); return `
 async function casa() {
   SYNC.adotta();
   R = (await DB.rilievi(C.id)).filter((r) => r.stato !== 'bozza').sort((a, b) => (a.creato < b.creato ? -1 : 1));
-  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length, gir = m.filter((r) => r.tipo === 'giro').length, sic = m.filter((r) => ['ispezione', 'pericolo', 'risolto'].includes(r.tipo)).length;
+  const m = daMandare(), mis = m.filter((r) => r.tipo === 'misura').length, seg = m.filter((r) => ['nota', 'difetto', 'non_conformita', 'riparata'].includes(r.tipo)).length, gio = m.filter((r) => r.tipo === 'giornale').length, lis = m.filter((r) => r.tipo === 'lista').length, gir = m.filter((r) => r.tipo === 'giro').length, sic = m.filter((r) => ['ispezione', 'pericolo', 'risolto', 'audit'].includes(r.tipo)).length, eve = m.filter((r) => r.tipo === 'evento').length, per = m.filter((r) => r.tipo.startsWith('permesso')).length;
   schermata(C.man.nome, sottoCasa(),
     SYNC.attivo() ? SYNC.riquadro() : null,
     guidaVista() ? null : invitoGuida(),
+    HSE.promemoria(),
+    HSE.si() ? grande('s sub', HSE.t('Segnala subito'), HSE.t('infortunio, pericolo, quasi infortunio: tre tocchi'), segnalaSubito) : null,
     grande('', 'Misura', 'tocca l\'elemento e segna quanto è fatto', () => modello('misura')),
     grande('a', 'Segnala', 'nota, difetto o non conformità, con foto', () => modello('segnala')),
     C.dati.liste?.length ? grande('c', 'Controlla', 'lista di spunta della lavorazione', () => modello('controlla')) : null,
     arrestiVivi().length ? grande('w', 'Ok della Direzione Lavori', sottoArresti(), elencoArresti) : null,
     C.dati.giro ? grande('vi', 'Giro con foto', GIRO.sotto(), () => giro()) : null,
+    MAC.L().length ? grande('c', MAC.t('Macchine'), MAC.sotto(), macchine) : null,
+    PER.X() ? grande('s', PER.t('Permessi di lavoro'), PER.sotto(), permessi) : null,
     C.dati.sicurezza ? grande('s', 'Sicurezza', SIC.sotto(), () => sicurezza()) : null,
     grande('w', 'Giornale', 'presenze, lavori, materiali', () => giornale()),
     grande('w', C.tavole.length ? 'Modello e tavole' : 'Modello', 'guarda, cerca, prendi le distanze', () => modello('guarda')),
-    SYNC.attivo() ? (SYNC.tolto() && m.length ? bottone('Manda come file', manda, 'v') : null) : m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), gir && quanti(gir, 'giro con foto', 'giri con foto'), sic && quanti(sic, 'rilievo di sicurezza', 'rilievi di sicurezza'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
+    SYNC.attivo() ? (SYNC.tolto() && m.length ? bottone('Manda come file', manda, 'v') : null) : m.length ? el('div', { class: 'box' }, el('b', { text: `Da mandare: ${quanti(m.length, 'rilievo', 'rilievi')}` }), el('p', { text: [mis && quanti(mis, 'misura', 'misure'), seg && quanti(seg, 'segnalazione', 'segnalazioni'), lis && quanti(lis, 'lista', 'liste'), gir && quanti(gir, 'giro con foto', 'giri con foto'), eve && quanti(eve, 'segnalazione subito', 'segnalazioni subito'), per && quanti(per, 'permesso di lavoro', 'permessi di lavoro'), sic && quanti(sic, 'rilievo di sicurezza', 'rilievi di sicurezza'), gio && quanti(gio, 'giornata', 'giornate')].filter(Boolean).join(', ') }),
       el('div', { class: 'due' }, bottone('Rivedi', elencoRilievi), bottone('Manda in ufficio', manda, 'v')))
       : R.length ? grande('w', 'Rilievi mandati', quanti(R.length, 'rilievo', 'rilievi'), elencoRilievi) : null, guidaVista() ? invitoGuida() : null);
 }
@@ -117,10 +121,10 @@ async function preparaSenzaRete() {
   } catch (e) { salvata = (await navigator.serviceWorker?.getRegistration().catch(() => null))?.active?.scriptURL === new URL('sw.js', location.href).href ? 'si' : 'mai'; }
   if (C && $('titolo').textContent === C.man.nome) $('sotto').textContent = sottoCasa();
 }
-const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta', ispezione: 'Ispezione di sicurezza', pericolo: 'Problema di sicurezza', risolto: 'Problema risolto', giro: 'Giro con foto' };
+const nomi = { misura: 'Misura', nota: 'Nota', difetto: 'Difetto', non_conformita: 'Non conformità', riparata: 'Riparata', giornale: 'Giornale', lista: 'Lista di spunta', ispezione: 'Ispezione di sicurezza', pericolo: 'Problema di sicurezza', risolto: 'Problema risolto', giro: 'Giro con foto', evento: 'Segnalazione', audit: 'Audit', permesso: 'Permesso di lavoro', permesso_fine: 'Fine di un permesso' };
 function elencoRilievi() {
   schermata('I miei rilievi', C.man.nome, R.length ? R.slice().reverse().map((r) => el('div', { class: 'box' }, el('b', { text: `${nomi[r.tipo]}${r.tipo === 'misura' ? ` · ${num(r.pct)} %` : ''}` }),
-    el('p', { text: r.elemento }), r.testo ? el('p', { text: r.testo }) : null, el('p', { text: `${quando(r.creato)}${r.foto.length ? ` · ${quanti(r.punti?.length ?? r.foto.length, 'foto', 'foto')}` : ''} · ${r.stato === 'mandato' ? 'mandato' : 'da mandare'}` }),
+    el('p', { text: r.tipo === 'evento' ? HSE.nome(r.categoria) + (r.anonima ? ', senza nome' : '') : r.elemento }), r.testo ? el('p', { text: r.testo }) : null, el('p', { text: `${quando(r.creato)}${r.foto.length ? ` · ${quanti(r.punti?.length ?? r.foto.length, 'foto', 'foto')}` : ''} · ${r.stato === 'mandato' ? 'mandato' : 'da mandare'}` }),
     r.stato === 'da_mandare' ? el('button', { class: 'b r', text: 'Togli', onclick: async (ev) => { const b = ev.currentTarget; if (b.dataset.ok) { await DB.togli('rilievi', r.id); R = R.filter((x) => x !== r); elencoRilievi(); } else { b.dataset.ok = 1; b.textContent = 'Tocca ancora per togliere'; } } }) : null))
     : el('p', { text: 'Ancora nessun rilievo.' }), daMandare().length ? (SYNC.attivo() && !SYNC.tolto() ? bottone('Sincronizza ora', () => { SYNC.schermo(); SYNC.vai(true); }, 'v') : bottone('Manda in ufficio', manda, 'v')) : null);
 }
@@ -428,32 +432,36 @@ function elenco() {
 }
 
 // ---------------------------------------------------------------- ritorno in ufficio
-async function fileRilievi(l, c = C) {
+// anonimo: chiave del canale unico di cantiere. Nel file di una segnalazione senza nome non ci sono nome, ora né giro degli altri rilievi
+async function fileRilievi(l, c = C, chiave = c.k) {
+  const senza = l.every((r) => r.anonima), data = (t) => (senza ? t.slice(0, 10) : t);
   const zip = new JSZip(), rilievi = [];
   for (const r of l) {
-    const { cantiere, stato, foto, ...x } = r, F = [];
-    for (const [i, f] of foto.entries()) { const b = await f.blob.arrayBuffer(), nome = `foto/${r.id}_${i + 1}.jpg`; zip.file(nome, b); F.push({ file: nome, sha256: await esa(b), presa: f.presa }); }
-    if (x.risposte) x.risposte = x.risposte.map((q) => ({ ...q, foto: q.foto.map((i) => F[i].file) }));
+    const { cantiere, stato, foto, mandato, pesante, ...x } = r, F = []; if (senza) { x.autore = ''; x.creato = x.data; }
+    for (const [i, f] of foto.entries()) { const b = await f.blob.arrayBuffer(), nome = `foto/${r.id}_${i + 1}.jpg`; zip.file(nome, b); F.push({ file: nome, sha256: await esa(b), presa: data(f.presa) }); }
+    if (x.risposte) x.risposte = x.risposte.map((q) => ({ ...q, foto: (q.foto || []).map((i) => F[i].file) }));
     for (const k of ['punti', 'piante']) if (x[k]) x[k] = x[k].map((q) => ({ ...q, foto: F[q.foto].file, ...(q.modello != null ? { modello: F[q.modello].file } : {}) }));
     rilievi.push({ ...x, foto: F });
   }
-  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.5', cantiere: c.id, nome: c.man.nome, pacchetto: c.man.creato, modello: { nome: c.man.modello.origine, sha256: c.man.modello.origine_sha256 }, app: '0.8.0', scritto: iso(), rilievi }, null, 1));
-  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(c.k), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
-  const t = iso(); return new File([testoB('PVR1'), iv, ct], `Rilievi_${c.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
+  zip.file('rilievi.json', JSON.stringify({ formato: 'pvm-rilievi/0.8', cantiere: c.id, nome: c.man.nome, pacchetto: c.man.creato, modello: { nome: c.man.modello.origine, sha256: c.man.modello.origine_sha256 }, app: '0.11.0', scritto: data(iso()), rilievi }, null, 1));
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: testoB('PVR1') }, await chiaveDi(chiave), await zip.generateAsync({ type: 'arraybuffer', compression: 'DEFLATE' }));
+  const t = iso(); return new File([testoB('PVR1'), iv, ct], senza ? `Segnalazione_${crypto.randomUUID().slice(0, 8)}.pvr` : `Rilievi_${c.man.nome.replace(/[^\p{L}\p{N}]+/gu, '_')}_${t.slice(0, 10)}_${t.slice(11, 16).replace(':', '')}.pvr`, { type: 'application/octet-stream' });
 }
 // menu Condividi del telefono; dove non c'è, il file si scarica. Vero se è partito qualcosa.
 async function consegna(file) {
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: file.name }); return true; } catch (e) { if (e.name === 'AbortError') return false; } }
   const a = el('a', { href: URL.createObjectURL(file), download: file.name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return true;
 }
-async function manda() {
-  const l = daMandare(), file = await fileRilievi(l), condivide = !!navigator.canShare?.({ files: [file] });
-  schermata('Manda in ufficio', C.man.nome, el('div', { class: 'box' }, el('b', { text: quanti(l.length, 'rilievo pronto', 'rilievi pronti') }), el('p', { text: `Un solo file, ${num(Math.max(0.1, file.size / 1e6).toFixed(1))} MB, cifrato: si apre solo con PVM, in ufficio. ${condivide ? 'Scegli e-mail o messaggio.' : 'Il file si salva fra i download: poi allegalo a un\'e-mail.'}` })),
+// le segnalazioni senza nome vanno in un file a parte: insieme agli altri rilievi si capirebbe di chi sono
+async function manda(senza) {
+  const T = daMandare(), con = T.filter((r) => !r.anonima), an = T.filter((r) => r.anonima); senza = senza === true || !con.length;
+  const l = senza ? an : con, dopo = senza ? con : an, file = await fileRilievi(l), condivide = !!navigator.canShare?.({ files: [file] });
+  schermata('Manda in ufficio', C.man.nome, el('div', { class: 'box' }, el('b', { text: senza ? quanti(l.length, 'segnalazione senza nome', 'segnalazioni senza nome') : quanti(l.length, 'rilievo pronto', 'rilievi pronti') }), el('p', { text: `Un solo file, ${num(Math.max(0.1, file.size / 1e6).toFixed(1))} MB, cifrato: si apre solo con PVM, in ufficio. ${condivide ? 'Scegli e-mail o messaggio.' : 'Il file si salva fra i download: poi allegalo a un\'e-mail.'}` })),
     bottone(condivide ? 'Scegli come mandarlo' : 'Salva il file', async () => {
       if (!await consegna(file)) return;
       $('corpo').replaceChildren(el('div', { class: 'box' }, el('b', { text: 'È partito?' }), el('p', { text: 'Se l\'hai mandato, lo segno come fatto. I rilievi restano comunque sul telefono.' })),
-        bottone('Sì, mandato', async () => { for (const r of l) r.stato = 'mandato'; await DB.metti('rilievi', l); await casa(); avvisa('In ufficio li confermeranno prima di metterli in contabilità', 5000); }, 'v'), bottone('No, riprovo dopo', casa));
-    }, 'v'), bottone('Rivedi prima', elencoRilievi));
+        bottone('Sì, mandato', async () => { for (const r of l) r.stato = 'mandato'; await DB.metti('rilievi', l); if (dopo.length) { await manda(!senza); avvisa(senza ? 'Ora gli altri rilievi' : 'Ora le segnalazioni senza nome, in un file a parte', 5000); return; } await casa(); avvisa('In ufficio li confermeranno prima di metterli in contabilità', 5000); }, 'v'), bottone('No, riprovo dopo', casa));
+    }, 'v'), dopo.length ? el('p', { class: 'avv', text: senza ? 'Gli altri rilievi vanno in un file a parte.' : `${quanti(dopo.length, 'segnalazione senza nome va', 'segnalazioni senza nome vanno')} in un file a parte, dopo questo.` }) : null, bottone('Rivedi prima', elencoRilievi));
 }
 
 // ---------------------------------------------------------------- avvio
@@ -472,9 +480,9 @@ async function avvia() {
     if (!c) { schermata('Cantiere', 'preparo il cantiere sul telefono', el('div', { class: 'box' }, el('b', { text: 'Un momento…' }), el('p', { id: 'stato', text: 'scarico' }), el('p', { text: 'Si fa una volta sola: poi funziona anche senza rete.' }))); try { if (t) { const p = await SYNC.raccolta({ url, t }, 'GET', 'pacchetto'); c = await installa(await p.arrayBuffer(), k, url, { t, rev: p.headers.get('X-Rev') || '' }); } else c = await installa(await scarica(url), k, url); } catch (e) { if (t) errore(e); else aMano(e, url, k); return; } }
     else if (navigator.onLine && !c.t) aggiorna(c).catch(() => { /* resta la copia sul telefono */ });
   }
-  const cod = h.get('c'), nt = +h.get('t');           // codice QR stampato su una tavola: #c=<cantiere>&t=<numero>, senza chiave
-  if (cod) { c = L.find((x) => x.id === cod); if (!c) { schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Questa tavola è di un cantiere che non hai' }), el('p', { text: 'Apri prima il link ricevuto dall\'ufficio, poi inquadra di nuovo il codice.' }))); return; } }
-  if (c) { C = c; document.title = c.man.nome; await casa(); SYNC.vai(); if (nt && c.tavole[nt - 1]) tavola(c.tavole[nt - 1]); return; }
+  const cod = h.get('c'), nt = +h.get('t'), nm = +h.get('m'), ns = h.get('s') === '1';           // codici QR stampati, senza chiave: tavola #c=<cantiere>&t=<n>, macchina &m=<n>, «Hai visto un pericolo?» &s=1
+  if (cod) { c = L.find((x) => x.id === cod); if (!c) { schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: nm || ns ? 'Questo cantiere non è sul telefono' : 'Questa tavola è di un cantiere che non hai' }), nm || ns ? el('p', { lang: 'en', text: 'This site is not on your phone. Ask the office for the link. In danger, tell the site foreman now; emergency number 112.' }) : null, el('p', { text: nm || ns ? 'Chiedi il link all\'ufficio, poi inquadra di nuovo il codice. Se c\'è un pericolo avvisa subito il capocantiere; per i soccorsi chiama il 112.' : 'Apri prima il link ricevuto dall\'ufficio, poi inquadra di nuovo il codice.' }), nm || ns ? el('a', { class: 'b link s112', href: 'tel:112', text: 'Chiama il 112 · Call 112' }) : null)); return; } }
+  if (c) { C = c; document.title = c.man.nome; await casa(); SYNC.vai(); if (nt && c.tavole[nt - 1]) tavola(c.tavole[nt - 1]); else if (nm) macchina(nm); else if (ns && HSE.si()) segnalaSubito(); return; }
   if (L.length) { schermata('I miei cantieri', '', L.map((x) => grande('w', x.man.nome, `preparato ${quando(x.man.creato)}`, async () => { C = x; await casa(); SYNC.vai(); }))); return; }
   schermata('Cantiere', '', el('div', { class: 'box' }, el('b', { text: 'Apri il link ricevuto dall\'ufficio' }), el('p', { text: 'Tocca il link nel messaggio, o inquadra il codice con la fotocamera: il cantiere si apre da solo.' })), invitoGuida());
 }

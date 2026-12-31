@@ -1,4 +1,4 @@
-// Sincronizzazione dell'app di cantiere (0.8.0, 30/12/2026): quando c'è rete i rilievi partono e il cantiere si aggiorna da solo.
+// Sincronizzazione dell'app di cantiere (0.11.0, 31/12/2026): quando c'è rete i rilievi partono e il cantiere si aggiorna da solo.
 // Vale solo per i cantieri collegati dall'ufficio con un codice per impresa (link con &t=). Gli altri mandano il file a mano, come prima.
 // Il punto di raccolta riceve file già cifrati e non li può leggere. Un rilievo rimandato due volte ha lo stesso id: in ufficio entra una volta sola.
 'use strict';
@@ -10,10 +10,10 @@ const SYNC = (() => {
   const attivo = () => !!C?.t, tolto = () => attivo() && diario().tolto === C.t;
   const telefono = () => { let t = localStorage.getItem('cantiere-telefono'); if (!t) { t = [...crypto.getRandomValues(new Uint8Array(6))].map((x) => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('cantiere-telefono', t); } return t; };
 
-  // l'unico punto che parla con la raccolta
-  async function raccolta(c, metodo, via, corpo) {
-    let r; try { r = await fetch(c.url.replace(/pacchetto$/, '') + via, { method: metodo, body: corpo, cache: 'no-store', credentials: 'omit', headers: { Authorization: 'Bearer ' + c.t, 'X-Telefono': telefono(), ...(corpo ? { 'Content-Type': 'application/octet-stream' } : {}) } }); } catch (e) { throw Object.assign(new Error('Non c\'è rete, o il punto di raccolta non risponde.'), { rete: true }); }
-    if (r.status === 401 || r.status === 403) throw Object.assign(new Error('L\'ufficio ha tolto questo collegamento, o il link è vecchio.'), { tolto: true });
+  // l'unico punto che parla con la raccolta. an: il canale unico di cantiere per le segnalazioni senza nome, dove il numero del telefono non parte
+  async function raccolta(c, metodo, via, corpo, an) {
+    let r; try { r = await fetch((an ? c.url.replace(/[0-9a-f]{8}\/pacchetto$/, an.k + '/') : c.url.replace(/pacchetto$/, '')) + via, { method: metodo, body: corpo, cache: 'no-store', credentials: 'omit', headers: { Authorization: 'Bearer ' + (an ? an.gettone : c.t), ...(an ? {} : { 'X-Telefono': telefono() }), ...(corpo ? { 'Content-Type': 'application/octet-stream' } : {}) } }); } catch (e) { throw Object.assign(new Error('Non c\'è rete, o il punto di raccolta non risponde.'), { rete: true }); }
+    if (r.status === 401 || r.status === 403) throw Object.assign(new Error('L\'ufficio ha tolto questo collegamento, o il link è vecchio.'), { tolto: !an, canale: !!an });
     if (!r.ok) { const t = await r.json().catch(() => ({})); throw new Error(t.errore || 'La raccolta non risponde: riprovo più tardi.'); }
     return r;
   }
@@ -27,23 +27,30 @@ const SYNC = (() => {
     for (const p of b.dati.sicurezza?.problemi || []) if (!noti.has(p.n) && p.stato === 'aperto') L.push(`${p.gravita === 'grave' ? 'Pericolo grave' : 'Problema di sicurezza'} n. ${p.n}: ${breve(p.testo, 70)}`);
     for (const s of b.dati.segnalazioni || []) if (!seg.has(s.n)) L.push(`Da riparare n. ${s.n}: ${breve(s.testo, 70)}`);
     for (const x of b.dati.arresti || []) if (x.stato !== 'attesa' && arr.get(x.lista + x.guid) !== x.stato) L.push(`${x.stato === 'ok' ? 'Ok dato' : 'Fermo'}: ${bello(x.elemento || '')}`);
+    const esi = new Map((a?.dati.hseq?.esiti || []).map((x) => [x.id, x.stato + x.risposta])), miei = new Set(R.filter((r) => r.tipo === 'evento').map((r) => r.id));
+    for (const x of b.dati.hseq?.esiti || []) if (miei.has(x.id) && x.stato !== 'arrivata' && esi.get(x.id) !== x.stato + x.risposta) L.push(`Risposta alla tua segnalazione: ${breve(x.risposta || x.stato, 70)}`);
+    const per = new Map((a?.dati.hseq?.permessi?.lista || []).map((x) => [x.id, x.stato])), io = (b.man.impresa || '').toLowerCase();
+    for (const x of b.dati.hseq?.permessi?.lista || []) if ((R.some((r) => r.id === x.id) || (io && x.impresa.toLowerCase() === io)) && per.get(x.id) !== x.stato && x.stato !== 'chiuso') L.push(`${x.stato === 'ok' ? 'Ok al permesso' : 'Non si fa, permesso'} n. ${x.n}: ${PER.tipo(x.tipo).nome.toLowerCase()}, ${itData(x.data)} ${x.dalle}-${x.alle}`);
     if (a && a.man.modello.origine_sha256 !== b.man.modello.origine_sha256) L.push('Modello nuovo');
     return L;
   }
 
   async function giro(c, subito) {
-    const l = (await DB.rilievi(c.id)).filter((r) => r.stato === 'da_mandare' && !r.pesante && (subito || Date.now() - Date.parse(r.creato) > ATTESA)); let n = 0;
+    const tutti = (await DB.rilievi(c.id)).filter((r) => r.stato === 'da_mandare' && !r.pesante && (subito || Date.now() - Date.parse(r.creato) > ATTESA)), l = tutti.filter((r) => !r.anonima); let n = 0;
+    const partiti = async (g) => { const ora = new Map((await DB.rilievi(c.id)).map((r) => [r.id, r])); for (const r of g) { const v = ora.get(r.id); if (v?.creato === r.creato) { v.stato = 'mandato'; v.mandato = iso(); await DB.metti('rilievi', v); const q = R.find((y) => y.id === v.id); if (q) { q.stato = 'mandato'; q.mandato = v.mandato; } n++; } } };      // riscritto o tolto mentre partiva: si lascia com'è adesso
     for (const g of gruppi(l)) {
       const f = await fileRilievi(g, c); if (f.size > TROPPO) { for (const r of g) r.pesante = true; await DB.metti('rilievi', g); continue; }      // un solo rilievo enorme: si manda come file
       await raccolta(c, 'PUT', 'rilievi/' + nomeFile(), f);
-      const ora = new Map((await DB.rilievi(c.id)).map((r) => [r.id, r]));      // riscritto o tolto mentre partiva: si lascia com'è adesso
-      for (const r of g) { const v = ora.get(r.id); if (v?.creato === r.creato) { v.stato = 'mandato'; v.mandato = iso(); await DB.metti('rilievi', v); const q = R.find((y) => y.id === v.id); if (q) { q.stato = 'mandato'; q.mandato = v.mandato; } n++; } }
+      await partiti(g);
     }
     const s = await (await raccolta(c, 'GET', 'stato?visto')).json(), attuale = prossimo?.id === c.id ? prossimo : c;
     if (s.pacchetto && s.pacchetto.rev !== attuale.rev) {
       const r = await raccolta(c, 'GET', 'pacchetto'), nuovo = await installa(await r.arrayBuffer(), c.k, c.url, { t: c.t, rev: r.headers.get('X-Rev') || s.pacchetto.rev });
       const L = novita(attuale, nuovo); if (L.length) segna({ arrivati: L, arrivatiIl: iso() }); prossimo = nuovo;
     }
+    // senza nome, una per file e dal canale del cantiere. Se l'ufficio lo ha appena cambiato, restano qui e partono con il pacchetto nuovo
+    const via = (prossimo?.id === c.id ? prossimo : c).dati.anonimo;
+    if (via) for (const r of tutti.filter((y) => y.anonima)) { try { await raccolta(c, 'PUT', `rilievi/${r.data.replace(/-/g, '')}T120000_${crypto.randomUUID()}.pvr`, await fileRilievi([r], c, via.chiave), via); await partiti([r]); } catch (e) { if (!e.canale) throw e; } }
     return n;
   }
   // subito: anche i rilievi scritti adesso. Uno scambio alla volta; una richiesta arrivata nel frattempo si fa subito dopo.
@@ -55,6 +62,8 @@ const SYNC = (() => {
       .then(async (n) => { corso = null; if (prossimo && inCasa()) await casa(); else mostra(); if (ripeti) { ripeti = false; return vai(true); } return n; });
     mostra(); return corso;
   }
+  // indirizzo per gli avvisi, o vuoto per spegnerli: parte cifrato come un rilievo e resta nell'archivio delle chiavi dell'ufficio
+  const avvisi = async (indirizzo) => { await raccolta(C, 'PUT', 'rilievi/' + nomeFile(), await fileRilievi([{ id: crypto.randomUUID(), tipo: 'avvisi', creato: iso(), autore: '', foto: [], telefono: telefono(), indirizzo }])); };
   const inCasa = () => !modo && !$('corpo').hidden && $('titolo').textContent === C.man.nome;
   // il pacchetto nuovo si usa tornando alla prima schermata, mai a metà di un lavoro
   function adotta() { if (prossimo && prossimo.id === C.id) { C = prossimo; document.title = C.man.nome; telaio?.remove(); telaio = V = null; } prossimo = null; }
@@ -78,10 +87,11 @@ const SYNC = (() => {
       el('div', { class: 'box' }, el('b', { text: `Mandati oggi: ${o.length}` }), el('p', { text: conta || 'Niente, per ora.' })),
       d.arrivati?.length ? el('div', { class: 'box' }, el('b', { text: `Arrivati dall'ufficio ${quando(d.arrivatiIl)}` }), d.arrivati.slice(0, 12).map((t) => el('p', { text: t }))) : null,
       gr ? el('div', { class: 'box' }, el('b', { text: 'Troppo grande per partire da solo' }), el('p', { text: `${quanti(gr, 'rilievo va mandato', 'rilievi vanno mandati')} come file.` })) : null,
-      tolto() ? null : bottone('Sincronizza ora', () => vai(true), 'v'), R.length ? bottone('I miei rilievi', elencoRilievi) : null, m.length ? bottone('Manda come file', manda) : null);
+      tolto() ? null : bottone('Sincronizza ora', () => vai(true), 'v'), R.length ? bottone('I miei rilievi', elencoRilievi) : null, m.length ? bottone('Manda come file', manda) : null, AVV.riquadro(schermo));
   }
+  navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data === 'novita') vai(true); });      // avviso arrivato con l'app davanti: si aggiorna subito
   addEventListener('online', () => { rete = true; vai(true); }); addEventListener('offline', () => mostra());
   document.addEventListener('visibilitychange', () => vai(document.hidden));      // lasciando l'app parte anche l'ultimo rilievo
   setInterval(() => { if (document.hidden || !attivo()) return; const d = diario(); if (daMandare().some((r) => !r.pesante && Date.now() - Date.parse(r.creato) > ATTESA) || !d.quando || Date.now() - Date.parse(d.quando) > OGNI) vai(); }, 20000);
-  return { attivo, tolto, vai, adotta, riquadro, schermo, raccolta };
+  return { attivo, tolto, vai, adotta, riquadro, schermo, raccolta, avvisi };
 })();
