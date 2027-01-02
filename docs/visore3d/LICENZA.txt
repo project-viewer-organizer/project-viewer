@@ -1,4 +1,4 @@
-Visore 3D per telefono e tablet, versione 1.3.0
+Visore 3D per telefono e tablet, versione 1.3.1
 Copyright (c) 2026-2027, l'autore di questo deposito. Tutti i diritti riservati.
 
 Questa cartella NON è coperta dalla licenza GPL del resto del deposito. È pubblicata solo perché il programma si possa
