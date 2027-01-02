@@ -3,7 +3,7 @@ import { OrbitControls } from './lib/OrbitControls.js';
 import { creaSezioni } from './sezioni.js';
 import { recenti } from './recenti.js';
 
-const VERSIONE = '1.3.1', $ = (i) => document.getElementById(i); let tela = $('c');
+const VERSIONE = '1.3.2', $ = (i) => document.getElementById(i); let tela = $('c');
 // dentro l'app Android il programma parla con la pagina attraverso VISORE_APP (scelta del file, «Apri con», tasto Indietro)
 const APP = window.VISORE_APP || null, MELA = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const SULLA_HOME = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
@@ -181,7 +181,7 @@ async function carica(l) {
   if (l.length > 1) return avviso('Si carica un file IFC alla volta.');
   // conta il contenuto, non il nome: alcune app danno il file senza «.ifc» o con un altro finale
   const testa = await f.slice(0, 400).text().catch(() => null); if (testa == null || !f.size) return avviso(`${f.name || 'Il file'} è arrivato vuoto. Se sta in un archivio in rete, prima scaricalo sul dispositivo.`);
-  if (!/ISO-10303-21/.test(testa) && (est !== 'ifc' || /^PK/.test(testa))) return avviso(`${f.name} non è un file IFC. Salva il progetto in formato IFC e caricalo.`);
+  if (!/ISO-10303-21/.test(testa) && (est !== 'ifc' || /^PK/.test(testa))) return avviso(/^image\/(?!vnd|x-d)/.test(f.type) || /^(png|jpe?g|heic|gif|webp)$/.test(est) ? `«${f.name}» è un'immagine, non un modello 3D. Scegli un file che finisce in .ifc.` : `«${f.name}» non è un modello IFC. Scegli un file che finisce in .ifc, oppure salva il progetto in formato IFC.`);
   const n = f.name.replace(/\.ifc$/i, ''), gia = progetti.findIndex((p) => p.file && p.file.name === f.name);
   if (gia >= 0) { progetti[gia].file = f; await apri(gia); } else { progetti.push({ n, file: f }); await apri(progetti.length - 1); }
 }
