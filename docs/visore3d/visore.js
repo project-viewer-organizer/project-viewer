@@ -3,7 +3,7 @@ import { OrbitControls } from './lib/OrbitControls.js';
 import { creaSezioni } from './sezioni.js';
 import { recenti } from './recenti.js';
 
-const $ = (i) => document.getElementById(i), tela = $('c');
+const VERSIONE = '1.3.1', $ = (i) => document.getElementById(i); let tela = $('c');
 // dentro l'app Android il programma parla con la pagina attraverso VISORE_APP (scelta del file, «Apri con», tasto Indietro)
 const APP = window.VISORE_APP || null, MELA = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 const SULLA_HOME = !!navigator.standalone || matchMedia('(display-mode: standalone)').matches;
@@ -14,9 +14,29 @@ const fase = (t, q) => { $('attesa').hidden = !t; $('fase').textContent = t || '
 const it = (n, d = 1) => n.toLocaleString('it-IT', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 THREE.ColorManagement.enabled = false;   // colori come nella pagina: nessuna conversione
-let R; try { R = new THREE.WebGLRenderer({ canvas: tela, antialias: true }); } catch (e) { avviso('Questo dispositivo non può mostrare il 3D: WebGL non è attivo.'); throw e; }
-R.setPixelRatio(Math.min(devicePixelRatio, 2)); R.localClippingEnabled = true; R.setClearColor(0xdce8f3); R.outputColorSpace = THREE.LinearSRGBColorSpace;
-const scena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .1, 5000), orb = new OrbitControls(cam, tela);
+// La superficie 3D nasce col primo modello e si può rifare: mentre si sceglie un file in un'altra app, telefoni e tablet
+// possono togliere la memoria grafica al programma e non ridarla. In quel caso il modello c'è ma lo schermo resta vuoto.
+let R = null, orb = null, semplice = false;
+function nuovaTela() {
+  const t = tela.cloneNode(false); tela.replaceWith(t); tela = t; R?.dispose(); orb?.dispose(); const mira = orb?.target.clone(), lim = orb?.maxDistance;
+  try { R = new THREE.WebGLRenderer({ canvas: tela, antialias: !semplice }); } catch (e) { R = null; console.error(e); throw new Error('Questo dispositivo non riesce a mostrare il 3D. Chiudi le altre app, poi chiudi il Visore e riaprilo.'); }
+  R.setPixelRatio(semplice ? 1 : Math.min(devicePixelRatio, 2)); R.localClippingEnabled = true; R.setClearColor(0xdce8f3); R.outputColorSpace = THREE.LinearSRGBColorSpace;
+  orb = new OrbitControls(cam, tela); orb.enableDamping = false; orb.screenSpacePanning = true; if (mira) { orb.target.copy(mira); orb.maxDistance = lim; } orb.addEventListener('change', disegna); ascolta(); misuraTela();
+}
+const persa = () => !R || R.getContext().isContextLost(), aspetta = (ms) => new Promise((r) => setTimeout(r, ms));
+async function assicuraTela() { for (let i = 0; R && persa() && i < 5; i++) await aspetta(120); if (persa()) nuovaTela(); }
+let perdite = 0;
+function riprendi() { if (!gruppo || document.hidden || !persa() || occupato) return; if (++perdite > 4) return avviso('Il dispositivo toglie di continuo la memoria grafica al Visore. Chiudi le altre app o prova con un modello più leggero.'); try { nuovaTela(); disegna(); } catch (e) { avviso(e.message); } }
+// vero se sullo schermo c'è qualcosa oltre allo sfondo
+function siVede() {
+  orb.update(); R.render(scena, cam); const g = R.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight; if (!w || !h) return true; if (g.isContextLost()) return false;
+  const b = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, b); let n = 0; for (let i = 0; i < b.length; i += 44) if (Math.abs(b[i] - 0xdc) + Math.abs(b[i + 1] - 0xe8) + Math.abs(b[i + 2] - 0xf3) > 12 && ++n > 12) return true; return false;
+}
+async function controlla() {   // dopo ogni apertura: se non si vede nulla si rifà la superficie, poi in modo più semplice
+  for (let i = 0; i < 3; i++) { await aspetta(i ? 250 : 120); if (document.hidden || siVede()) return; console.warn('schermo vuoto', i, persa()); if (i === 2) break; semplice = semplice || i === 1 || !persa(); nuovaTela(); posa(); }
+  const g = R.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); avviso(`Il file è stato letto (${elementi.length} elementi) ma lo schermo resta vuoto. Mandami una foto di questo messaggio: Visore ${VERSIONE}, ${x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : 'grafica ignota'}, ${(navigator.userAgent.match(/(Chrome|CriOS|Version)\/[\d.]+/) || [''])[0]}, errore ${g.getError()}${persa() ? ', memoria grafica tolta' : ''}.`);
+}
+const scena = new THREE.Scene(), cam = new THREE.PerspectiveCamera(42, 1, .1, 5000);
 const sez = creaSezioni({ dove: $('piede'), scena, disegna: () => disegna(), guarda: (...a) => guarda(...a), intero: () => requestAnimationFrame(() => requestAnimationFrame(posa)), modello: () => ({ corpi, elementi, casa, raggio, zero: livelloZero, coloriFile }) }), tagli = sez.piani;
 scena.add(new THREE.HemisphereLight(0xffffff, 0x8f9aa4, 2.2)); const sole = new THREE.DirectionalLight(0xffffff, 1.35); sole.position.set(-60, 120, 80); scena.add(sole);
 const scelto = new THREE.MeshLambertMaterial({ color: 0xf0862b, side: THREE.DoubleSide, clippingPlanes: tagli, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -25,9 +45,9 @@ const scelto = new THREE.MeshLambertMaterial({ color: 0xf0862b, side: THREE.Doub
 let gruppo = null, corpi = [], elementi = [], viste = [], quale = 0, tipo = '', dall = false, coloriFile = false, raggio = 10, sel = null, attesaDati = -1;
 const tutto = new THREE.Box3(), casa = new THREE.Box3(), cen = new THREE.Vector3(), dim = new THREE.Vector3();
 
-let chiesto = false; const disegna = () => { if (!chiesto) { chiesto = true; requestAnimationFrame(() => { chiesto = false; orb.update(); R.render(scena, cam); }); } };
-orb.enableDamping = false; orb.screenSpacePanning = true; orb.addEventListener('change', disegna);
-new ResizeObserver(() => { const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); orb.update(); R.render(scena, cam); }).observe($('area'));
+let chiesto = false; const disegna = () => { if (!chiesto) { chiesto = true; requestAnimationFrame(() => { chiesto = false; if (!R) return; orb.update(); R.render(scena, cam); }); } };
+const misuraTela = () => { if (!R) return; const w = tela.clientWidth, h = tela.clientHeight; if (!w || !h) return; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); orb.update(); R.render(scena, cam); };
+new ResizeObserver(misuraTela).observe($('area'));
 
 function guarda(x, y, z, box) {   // inquadra le otto cime dell'ingombro nella direzione data, su schermi alti e larghi
   const d = new THREE.Vector3(x, y, z).normalize(), su = new THREE.Vector3(0, 1, 0), des = new THREE.Vector3().crossVectors(su, d).normalize(), alto = new THREE.Vector3().crossVectors(d, des), ty = Math.tan(THREE.MathUtils.degToRad(21)), tx = ty * cam.aspect;
@@ -92,13 +112,16 @@ function vista(i) {
 
 // un tocco breve sceglie; se il dito si sposta si sta girando la vista
 let giu = null; const dita = new Set();
+function ascolta() {
 tela.addEventListener('pointerdown', (e) => { dita.add(e.pointerId); giu = dita.size === 1 ? [e.clientX, e.clientY, performance.now()] : null; });
 tela.addEventListener('pointercancel', (e) => { dita.delete(e.pointerId); giu = null; });
+const mia = tela; tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => { if (mia === tela) riprendi(); }, 900); }); tela.addEventListener('webglcontextrestored', disegna);
 tela.addEventListener('pointerup', (e) => {
   dita.delete(e.pointerId); const g = giu; giu = null; if (!g || !gruppo || Math.hypot(e.clientX - g[0], e.clientY - g[1]) > 9 || performance.now() - g[2] > 600) return;
   const b = tela.getBoundingClientRect(), r = new THREE.Raycaster(); r.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam);
   const x = r.intersectObjects(corpi.filter((m) => m.isMesh && m.visible), false).find((h) => sez.dentro(h.point)), f = sez.tocca(r); togli(); if (f && (!x || f.distance <= x.distance + raggio * 1e-4)) scegli(f); else if (x) scegli(x);
 });
+}
 function scegli(x) {
   const u = x.object.userData; let i;
   if (tipo === 'ifc') { let a = 0, z = u.fine.length - 1; while (a < z) { const m = (a + z) >> 1; if (x.faceIndex < u.fine[m]) z = m; else a = m + 1; } i = u.el[a]; } else i = u.i;
@@ -139,11 +162,11 @@ async function leggi(p) {
 async function mostra(p) {
   fase('Leggo il file…'); await new Promise((r) => setTimeout(r, 40)); const dati = await leggi(p); if (!lettore) nuovoLettore();
   const M = await new Promise((ok, no) => { esito = { ok, no }; lettore.postMessage({ op: 'apri', file: [{ nome: p.file?.name || p.n, dati }] }, [dati]); });
-  mostraIfc(M); $('nome').textContent = M.progetto || p.n; document.title = `${M.progetto || p.n} - Visore 3D`; if (p.file) $('sotto').textContent = `${p.file.name}, ${$('sotto').textContent}`;
+  await assicuraTela(); mostraIfc(M); $('nome').textContent = M.progetto || p.n; document.title = `${M.progetto || p.n} - Visore 3D`; if (p.file) $('sotto').textContent = `${p.file.name}, ${$('sotto').textContent}`;
 }
 async function apri(i) {
   if (occupato) return; occupato = true; $('inizio').hidden = true; $('carica').disabled = true; $('avviso').hidden = true; window.PRONTO = null; const prima = attuale; ricorda('visore-apro', progetti[i].n);
-  try { await mostra(progetti[i]); attuale = i; const f = progetti[i].file; if (f) REC.ricorda(f, $('nome').textContent === progetti[i].n ? '' : $('nome').textContent).then(comandi); }
+  try { await mostra(progetti[i]); attuale = i; controlla().catch((e) => avviso(e.message)); const f = progetti[i].file; if (f) REC.ricorda(f, $('nome').textContent === progetti[i].n ? '' : $('nome').textContent).then(comandi); }
   catch (e) {
     console.error(e); if (e.message === TROPPO) { lettore?.terminate(); lettore = null; }
     progetti.splice(i, 1);
@@ -156,7 +179,9 @@ async function apri(i) {
 async function carica(l) {
   if (!l.length || occupato) return; const f = l[0], est = f.name.split('.').pop().toLowerCase();
   if (l.length > 1) return avviso('Si carica un file IFC alla volta.');
-  if (est !== 'ifc') return avviso(`${f.name} non è un file IFC. Salva il progetto in formato IFC e caricalo.`);
+  // conta il contenuto, non il nome: alcune app danno il file senza «.ifc» o con un altro finale
+  const testa = await f.slice(0, 400).text().catch(() => null); if (testa == null || !f.size) return avviso(`${f.name || 'Il file'} è arrivato vuoto. Se sta in un archivio in rete, prima scaricalo sul dispositivo.`);
+  if (!/ISO-10303-21/.test(testa) && (est !== 'ifc' || /^PK/.test(testa))) return avviso(`${f.name} non è un file IFC. Salva il progetto in formato IFC e caricalo.`);
   const n = f.name.replace(/\.ifc$/i, ''), gia = progetti.findIndex((p) => p.file && p.file.name === f.name);
   if (gia >= 0) { progetti[gia].file = f; await apri(gia); } else { progetti.push({ n, file: f }); await apri(progetti.length - 1); }
 }
@@ -166,13 +191,15 @@ const comandi = () => { $('richiama').hidden = attuale < 0 || !REC.quanti; $('to
 const chiudiInizio = () => { if (attuale < 0 || $('inizio').hidden) return false; $('inizio').hidden = true; return true; };
 $('richiama').onclick = () => { if (!occupato && !chiudiInizio()) { togli(); REC.mostra(); $('inizio').hidden = false; $('inizio').scrollTop = 0; } };
 $('torna').onclick = chiudiInizio;
-const campo = $('file'), scegliFile = () => { if (occupato) return; APP ? APP.scegli() : campo.click(); }; campo.onchange = () => { const l = [...campo.files]; campo.value = ''; carica(l); };
+const campo = $('file'); if (MELA) campo.accept = 'application/octet-stream';   // su iPhone e iPad apre subito i file, senza foto e fotocamera; vale per ogni tipo di file
+const scegliFile = () => { if (occupato) return; APP ? APP.scegli() : campo.click(); }; campo.onchange = () => { const l = [...campo.files]; campo.value = ''; carica(l); };
 $('carica').onclick = $('scegli').onclick = scegliFile;
+if (MELA) { $('aiuto').hidden = false; campo.addEventListener('cancel', () => { if (!$('inizio').hidden) $('aiuto').open = true; }); $('tutti').onclick = () => { campo.removeAttribute('accept'); scegliFile(); }; }
+$('versione').textContent = `Visore 3D ${VERSIONE}`;
 $('esempi').append(...esempi.map((p) => { const b = document.createElement('button'); b.className = 'tondo'; b.textContent = 'Guarda un esempio'; b.onclick = () => { if (occupato) return; const i = progetti.indexOf(p); apri(i >= 0 ? i : progetti.push(p) - 1); }; return b; }));
 document.addEventListener('keydown', (e) => { if (e.ctrlKey && e.key.toLowerCase() === 'o') { e.preventDefault(); scegliFile(); } });
 const area = $('area'); document.ondragover = (e) => { e.preventDefault(); area.classList.add('sopra'); }; document.ondragleave = (e) => { if (!e.relatedTarget) area.classList.remove('sopra'); }; document.ondrop = (e) => { e.preventDefault(); area.classList.remove('sopra'); carica([...e.dataTransfer.files]); };
-tela.addEventListener('webglcontextlost', (e) => { e.preventDefault(); avviso('Il dispositivo ha liberato la memoria grafica. Se il modello non torna, chiudi il Visore e riaprilo.'); });
-tela.addEventListener('webglcontextrestored', () => { $('avviso').hidden = true; disegna(); });   // succede tornando da un'altra app
+document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(riprendi, 500); });   // succede tornando da un'altra app
 
 // file consegnato dall'app Android: scelto dall'elenco, aperto con «Apri con» o mandato con «Condividi»
 window.visoreFile = async (stato, nome, n) => {
